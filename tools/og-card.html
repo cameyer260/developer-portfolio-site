@@ -1,0 +1,369 @@
+<!DOCTYPE html>
+<!--
+  Template for the 1200×630 link-preview images in site/images/og/. Not served: it lives outside
+  site/. Open it at exactly 1200×630 with query parameters and screenshot it; see the README.
+
+  ?kind=home                                   the home page card, with the photo
+  ?path=~/blog&title=Blog&lede=...             a page card
+  ?path=~/blog/procks&title=...&meta=002|Dec 6, 2026   a post card (meta: chip|date)
+-->
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500&display=block"
+    />
+    <style>
+      :root {
+        --bg: #f8f6f4;
+        --fg: #000;
+        --muted: #545454;
+        --rule: rgb(0 0 0 / 0.3);
+        --chip: rgb(0 0 0 / 0.08);
+        --accent: #e57981;
+        --accent-soft: #f8bcc1;
+        --dotted-x: repeating-linear-gradient(to right, var(--rule) 0 2px, transparent 2px 5px);
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      html,
+      body {
+        width: 1200px;
+        height: 630px;
+        margin: 0;
+        overflow: hidden;
+        background: var(--bg);
+        color: var(--fg);
+        font-family: "IBM Plex Mono", monospace;
+        -webkit-font-smoothing: antialiased;
+      }
+
+      .card {
+        position: relative;
+        display: grid;
+        grid-template-rows: 76px 1fr 84px;
+        width: 1200px;
+        height: 630px;
+      }
+
+      .bar {
+        position: relative;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 0 56px;
+      }
+
+      .bar::after,
+      .band::before {
+        content: "";
+        position: absolute;
+        left: 0;
+        right: 0;
+        height: 1px;
+        background-image: var(--dotted-x);
+      }
+
+      .bar::after {
+        bottom: 0;
+      }
+
+      .brand {
+        display: flex;
+        align-items: center;
+        gap: 4px;
+        font-size: 26px;
+        font-weight: 600;
+      }
+
+      .caret {
+        width: 0.55ch;
+        height: 1.1em;
+        margin-left: 0.15ch;
+        margin-right: 10px;
+        background: var(--accent);
+      }
+
+      .domain {
+        color: var(--muted);
+        font-size: 22px;
+        font-weight: 500;
+      }
+
+      .main {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) auto;
+        align-items: center;
+        gap: 56px;
+        padding: 0 56px;
+      }
+
+      .chip {
+        display: inline-block;
+        padding: 6px 12px;
+        background: var(--accent-soft);
+        font-size: 22px;
+      }
+
+      .chip.quiet {
+        background: var(--chip);
+      }
+
+      .eyebrow {
+        margin: 0 0 14px;
+        color: var(--muted);
+        font-size: 24px;
+        font-weight: 600;
+      }
+
+      h1 {
+        margin: 22px 0 18px;
+        font-family: "IBM Plex Sans", sans-serif;
+        font-size: 92px;
+        font-weight: 400;
+        line-height: 1.04;
+        letter-spacing: -0.02em;
+      }
+
+      .post h1 {
+        margin: 0 0 26px;
+        font-size: var(--title-size, 60px);
+        line-height: 1.1;
+        text-wrap: balance;
+      }
+
+      .lede {
+        margin: 0;
+        max-width: 30ch;
+        font-size: 27px;
+        line-height: 1.5;
+      }
+
+      .meta {
+        display: flex;
+        align-items: center;
+        gap: 18px;
+        color: var(--muted);
+        font-size: 22px;
+      }
+
+      .photo {
+        width: 360px;
+        height: 380px;
+        margin: 0 12px 12px 0;
+        border: 1px solid var(--fg);
+        box-shadow: 12px 12px 0 var(--accent);
+        object-fit: cover;
+        object-position: 55% 50%;
+      }
+
+      .band {
+        position: relative;
+      }
+
+      .band::before {
+        top: 0;
+      }
+
+      .band canvas,
+      .eyes canvas {
+        display: block;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="card" id="card">
+      <div class="bar">
+        <span class="brand">~/christopher-meyer<span class="caret"></span><canvas id="pixel"></canvas></span>
+        <span class="domain">christophermeyer.dev</span>
+      </div>
+      <div class="main" id="main"></div>
+      <div class="band"><canvas id="halftone"></canvas></div>
+    </div>
+    <script>
+      (function () {
+        var q = new URLSearchParams(location.search);
+        var esc = function (s) {
+          return String(s).replace(/[&<>"']/g, function (c) {
+            return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
+          });
+        };
+
+        // The site's eye, looking at the viewer (main.js draws the same shape).
+        var EYE = [
+          "..................",
+          ".......OOOO.......",
+          ".....OORRRROO.....",
+          "....ORRWWWWRRO....",
+          "....ORWWWWWWRO....",
+          "...ORWWWWWWWWRO...",
+          "...ORWWWWWWWWRO...",
+          "..ORWWWWWWWWWWRO..",
+          "..ORWWWWWWWWWWRO..",
+          "..ORWWWWWWWWWWRO..",
+          "..ORWWWWDDWWWWRO..",
+          ".ORWWWWDBBDWWWWRO.",
+          ".ORWWWDBBBBDWWWRO.",
+          ".ORWWWDBPPBDWWWRO.",
+          ".ORWWDBPPHPBDWWRO.",
+          ".ORWWDBPPHPBDWWRO.",
+          ".ORWWDBPPPPBDWWRO.",
+          ".ORWWDBPPPPBDWWRO.",
+          ".ORWWDBPPPPBDWWRO.",
+          ".ORWWDBPPPPBDWWRO.",
+          ".ORWWDBPPPPBDWWRO.",
+          ".ORWWWDBPPBDWWWRO.",
+          ".ORWWWDBBBBDWWWRO.",
+          "..ORWWWDBBDWWWRO..",
+          "..ORWWWWDDWWWWRO..",
+          "..ORWWWWWWWWWWRO..",
+          "..ORWWWWWWWWWWRO..",
+          "...ORWWWWWWWWRO...",
+          "...ORWWWWWWWWRO...",
+          "....ORWWWWWWRO....",
+          "....ORRWWWWRRO....",
+          ".....OORRRROO.....",
+          ".......OOOO.......",
+          ".................."
+        ];
+        var COLS = 42;
+        var ROWS = 34;
+
+        function cell(x, y) {
+          if (x < 18) return EYE[y].charAt(x);
+          if (x >= 24) return EYE[y].charAt(x - 24);
+          return ".";
+        }
+
+        function sized(canvas, w, h) {
+          canvas.width = w * 2;
+          canvas.height = h * 2;
+          canvas.style.width = w + "px";
+          canvas.style.height = h + "px";
+          var g = canvas.getContext("2d");
+          g.scale(2, 2);
+          return g;
+        }
+
+        // Header eyes: solid pixels, as in the site header.
+        function pixelEyes(canvas, px) {
+          var g = sized(canvas, COLS * px, ROWS * px);
+          var colors = { O: "#1a1214", R: "#efc2c6", W: "#fffaf8", D: "#983453", B: "#e57981", P: "#1d0b10", H: "#ffffff" };
+          for (var y = 0; y < ROWS; y++) {
+            for (var x = 0; x < COLS; x++) {
+              var c = colors[cell(x, y)];
+              if (!c) continue;
+              g.fillStyle = c;
+              g.fillRect(x * px, y * px, px, px);
+            }
+          }
+        }
+
+        // Hero eyes: a dot-matrix display, unlit cells as faint dots.
+        function dotEyes(canvas, pitch) {
+          var g = sized(canvas, COLS * pitch, ROWS * pitch);
+          var colors = { ".": "rgba(0, 0, 0, 0.06)", O: "#d35f68", R: "#f2b3b8", W: "#f3e1df", D: "#b8475a", B: "#e57981", P: "#6b1d38", H: "#fdf4f2" };
+          for (var y = 0; y < ROWS; y++) {
+            for (var x = 0; x < COLS; x++) {
+              g.fillStyle = colors[cell(x, y)] || colors["."];
+              g.beginPath();
+              g.arc(x * pitch + pitch / 2, y * pitch + pitch / 2, pitch * 0.36, 0, Math.PI * 2);
+              g.fill();
+            }
+          }
+        }
+
+        // The halftone band, same noise as main.js, frozen.
+        function halftone(canvas, w, h) {
+          var g = sized(canvas, w, h);
+          var PITCH = 5;
+          var perm = new Uint8Array(512);
+          var values = new Float32Array(256);
+          var seed = 20261125;
+          function rand() {
+            seed = (seed * 1664525 + 1013904223) >>> 0;
+            return seed / 4294967296;
+          }
+          for (var i = 0; i < 256; i++) {
+            values[i] = rand();
+            perm[i] = i;
+          }
+          for (i = 255; i > 0; i--) {
+            var j = Math.floor(rand() * (i + 1));
+            var t = perm[i];
+            perm[i] = perm[j];
+            perm[j] = t;
+          }
+          for (i = 0; i < 256; i++) perm[i + 256] = perm[i];
+          function lattice(x, y) {
+            return values[perm[(perm[x & 255] + y) & 255]];
+          }
+          function noise(x, y) {
+            var xi = Math.floor(x);
+            var yi = Math.floor(y);
+            var u = x - xi;
+            var v = y - yi;
+            u = u * u * (3 - 2 * u);
+            v = v * v * (3 - 2 * v);
+            var a = lattice(xi, yi);
+            var b = lattice(xi + 1, yi);
+            var c = lattice(xi, yi + 1);
+            var d = lattice(xi + 1, yi + 1);
+            return a + (b - a) * u + (c - a) * v + (a - b - c + d) * u * v;
+          }
+          var cols = Math.ceil(w / PITCH);
+          var rows = Math.floor(h / PITCH);
+          var drift = 3.2;
+          g.fillStyle = "rgba(0, 0, 0, 0.5)";
+          g.beginPath();
+          for (var y = 0; y < rows; y++) {
+            var fade = Math.sin((Math.PI * (y + 0.5)) / rows);
+            for (var x = 0; x < cols; x++) {
+              var n = noise(x * 0.055 + drift, y * 0.18) * 0.65 + noise(x * 0.14 - drift * 1.6, y * 0.42 + 7.3) * 0.35;
+              var val = ((n - 0.32) / 0.42) * fade;
+              if (val < 0.14) continue;
+              if (val > 1) val = 1;
+              var r = val * PITCH * 0.46;
+              g.moveTo(x * PITCH + PITCH / 2 + r, y * PITCH + PITCH / 2);
+              g.arc(x * PITCH + PITCH / 2, y * PITCH + PITCH / 2, r, 0, Math.PI * 2);
+            }
+          }
+          g.fill();
+        }
+
+        var main = document.getElementById("main");
+        if (q.get("kind") === "home") {
+          main.innerHTML =
+            '<div><span class="chip">full stack engineer</span><h1>Christopher Meyer</h1>' +
+            '<p class="lede">Open to Summer or Fall 2027 SWE internships and freelance software work.</p></div>' +
+            '<img class="photo" src="../site/images/christopher-meyer.webp" alt="" />';
+        } else {
+          var meta = (q.get("meta") || "").split("|").filter(Boolean);
+          var title = q.get("title") || "";
+          main.className += " post";
+          main.innerHTML =
+            "<div>" +
+            (q.get("path") ? '<p class="eyebrow">' + esc(q.get("path")) + "</p>" : "") +
+            "<h1>" + esc(title) + "</h1>" +
+            (q.get("lede") ? '<p class="lede">' + esc(q.get("lede")) + "</p>" : "") +
+            (meta.length
+              ? '<p class="meta"><span class="chip quiet">' + esc(meta[0]) + "</span>" + (meta[1] ? "<span>" + esc(meta[1]) + "</span>" : "") + "</p>"
+              : "") +
+            '</div><div class="eyes"><canvas id="dots"></canvas></div>';
+          // Long titles step down so they stay within four lines.
+          if (title.length > 90) main.style.setProperty("--title-size", "52px");
+          else if (title.length < 30) main.style.setProperty("--title-size", "92px");
+          dotEyes(document.getElementById("dots"), 7);
+        }
+        pixelEyes(document.getElementById("pixel"), 1.4);
+        halftone(document.getElementById("halftone"), 1200, 84);
+      })();
+    </script>
+  </body>
+</html>

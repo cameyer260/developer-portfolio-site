@@ -56,6 +56,12 @@ of shrinking.
 
 Any unknown address returns a real 404 page with links home and to the blog.
 
+## Link previews
+
+A link to the home page, the blog or a post, shared on LinkedIn, X, Facebook,
+Instagram or in a messenger, shows a card in the site's style: the home card
+with the photo, name and availability; the blog and each post with their title.
+
 ## Contact form
 
 Name (optional), email and message (both required). Errors show under the field.

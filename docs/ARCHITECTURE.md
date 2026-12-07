@@ -67,6 +67,17 @@ follow the theme. Each figure sets `--fig-w` to its drawing width. A figure neve
 renders narrower than 90% of that width, so its lettering stays legible; on
 phones it scrolls sideways in a strip that runs to the screen edges.
 
+## Link-preview cards
+
+The cards in `site/images/og/` are screenshots of `tools/og-card.html`, a
+standalone page that draws the header prompt, the dot-matrix eyes and a frozen
+halftone band with the site's colors and fonts. Query parameters choose the
+home card (with the photo) or a page card (path, title, lede, number and date).
+It sits outside `site/` so it is never served, and making a card is a manual
+Chromium screenshot (see the README), not a build step. PNG keeps the lettering
+sharp; each card stays under about 250 KB, below the size some messengers
+refuse to preview.
+
 ## Contact form
 
 The form posts to Web3Forms (`https://api.web3forms.com/submit`). `main.js`
@@ -85,7 +96,9 @@ The hidden `access_key` is Web3Forms' public key, safe to ship in HTML. The hidd
 - `_redirects` keeps the previous site's addresses working.
 - `robots.txt` allows everything and points to `sitemap.xml`, which lists the home
   page and each blog page on `https://www.christophermeyer.dev`.
-- There is no Content-Security-Policy, canonical link or Open Graph metadata yet.
+- Each shareable page (home, blog index, each post) has a canonical link to its
+  `www` address and Open Graph and X card tags. Each points at a 1200×630 PNG in
+  `images/og/`. The 404 has none. There is no Content-Security-Policy yet.
 
 ## Verification status
 
@@ -116,6 +129,8 @@ Not verified:
   step. The cost is remembering to edit every page.
 - **A menu panel below 760px:** the name, eyes, four links and theme switch don't
   fit on one row on a phone, and the links have to stay reachable there.
+- **One preview card per page, not one for the whole site:** a shared post
+  should show its own title; the home card carries the photo.
 - **Web3Forms:** a contact form with no server to run. The key is public, so no
   secret has to be managed.
 - **Old URLs redirect instead of 404:** the resume address and `/freelance` were

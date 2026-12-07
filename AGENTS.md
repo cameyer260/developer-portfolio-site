@@ -53,6 +53,9 @@ Check for an existing local server before starting another. Use HTTP, not
 - Existing public URLs stay working. When a page or file moves, add a line to
   `site/_redirects`.
 - Add new pages to `site/sitemap.xml`. Canonical host: `https://www.christophermeyer.dev`.
+- Each shareable page carries a canonical link, Open Graph and X card tags, and its
+  own card in `site/images/og/`. A new post needs all three; see the README for
+  making the card.
 
 ## Content rules
 
