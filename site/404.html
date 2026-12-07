@@ -1,97 +1,128 @@
-<!doctype html>
-<html lang="en">
-<head>
-  <!-- shared:head -->
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="color-scheme" content="dark">
-  <meta name="theme-color" content="#14110d">
-  <meta name="htmx-config" content='{"includeIndicatorStyles":false,"refreshOnHistoryMiss":true}'>
-  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
-  <link rel="icon" href="/favicon.ico" sizes="16x16 32x32 48x48">
-  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
-  <link rel="preload" href="/fonts/newsreader-400.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="preload" href="/fonts/ibm-plex-sans-var.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="/css/base.css">
-  <link rel="stylesheet" href="/css/layout.css">
-  <link rel="stylesheet" href="/css/components.css">
-  <link rel="stylesheet" href="/css/sections.css">
-  <link rel="stylesheet" href="/css/utilities.css">
-  <script defer src="/vendor/htmx-2.0.11.min.js"></script>
-  <script defer src="/vendor/head-support-2.0.5.min.js"></script>
-  <script type="module" src="/js/main.js"></script>
-  <!-- /shared:head -->
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="description" content="This page does not exist." />
+    <meta name="robots" content="noindex" />
+    <meta name="theme-color" content="#f8f6f4" />
+    <title>Page not found · Christopher Meyer</title>
+    <script>
+      (function () {
+        var theme = "light";
+        try {
+          var stored = localStorage.getItem("theme");
+          if (stored === "light" || stored === "dark") theme = stored;
+          else if (window.matchMedia("(prefers-color-scheme: dark)").matches) theme = "dark";
+        } catch (e) {}
+        var root = document.documentElement;
+        root.setAttribute("data-theme", theme);
+        root.style.colorScheme = theme;
+        root.style.background = theme === "dark" ? "#141210" : "#f8f6f4";
+        root.style.color = theme === "dark" ? "#f3efea" : "#000000";
+        var meta = document.querySelector('meta[name="theme-color"]');
+        if (meta) meta.setAttribute("content", theme === "dark" ? "#141210" : "#f8f6f4");
+        // Entrance animations play on the first load of each page in a tab. Later loads in that tab
+        // (moving between pages, clicking the name, refreshing) start finished. styles.css and
+        // main.js read these classes. sessionStorage is per tab and clears when the tab closes.
+        try {
+          var page = location.pathname.replace(/index\.html$/, "");
+          var seen = JSON.parse(sessionStorage.getItem("seen-pages") || "[]");
+          if (seen.length) root.classList.add("site-seen");
+          if (seen.indexOf(page) !== -1) root.classList.add("page-seen");
+          else sessionStorage.setItem("seen-pages", JSON.stringify(seen.concat(page)));
+        } catch (e) {}
+      })();
+    </script>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:ital,wght@0,400;0,500;0,600;1,400&family=IBM+Plex+Sans:wght@400;500&display=swap"
+    />
+    <link rel="stylesheet" href="/styles.css" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+  </head>
+  <body>
+    <svg class="sprite" aria-hidden="true" focusable="false">
+      <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M7 7h10v10" /><path d="M7 17 17 7" /></symbol>
+    </svg>
 
-  <!-- page:meta -->
-  <title>Page not found | Christopher Meyer</title>
-  <meta name="robots" content="noindex">
-  <!-- /page:meta -->
-</head>
-<body hx-boost="true" hx-ext="head-support">
-  <!-- shared:header -->
-  <a class="skip-link" href="#main">Skip to content</a>
-  <header class="site-header">
-    <div class="site-header__inner container">
-      <a class="site-header__logo" href="/#top"><span class="prompt">~/</span>christopher-meyer</a>
-      <button class="site-header__toggle btn btn--outline btn--sm" type="button" popovertarget="site-nav">
-        <svg class="icon" aria-hidden="true"><use href="/images/icons.svg#menu"/></svg>menu
-      </button>
-      <nav id="site-nav" class="site-nav" popover aria-label="Main">
-        <ul class="site-nav__links" role="list">
-          <li><a href="/#work">work</a></li>
-          <li><a href="/#experience">experience</a></li>
-          <li><a href="/#skills">skills</a></li>
-          <li><a href="/#contact">contact</a></li>
-        </ul>
-        <div class="site-nav__actions">
-          <a class="btn btn--ghost site-nav__github" href="https://github.com/cameyer260" target="_blank" rel="noreferrer" aria-label="GitHub">
-            <svg class="icon" aria-hidden="true"><use href="/images/icons.svg#github"/></svg>
-          </a>
-          <a class="btn btn--outline btn--sm" href="/christopher-meyer-resume.pdf" target="_blank" rel="noreferrer" hx-boost="false">resume</a>
-        </div>
-      </nav>
-    </div>
-  </header>
-  <!-- /shared:header -->
-
-  <main id="main" tabindex="-1">
-    <section class="hero notfound">
-      <div class="container notfound__inner">
-        <div class="terminal notfound__term" data-reveal>
-          <div class="terminal__bar">
-            <span class="terminal__dots" aria-hidden="true"><span></span><span></span><span></span></span>
-            <span class="terminal__title">zsh</span>
-          </div>
-          <div class="terminal__body notfound__log">
-            <p><span class="prompt">$</span> cd <span class="notfound__path" data-path>./this-page</span></p>
-            <p class="notfound__err">cd: no such file or directory</p>
-            <p><span class="prompt">$</span> <span class="cursor" aria-hidden="true"></span></p>
-          </div>
-        </div>
-        <div class="notfound__text" data-reveal>
-          <p class="label accent">Error 404</p>
-          <h1 class="notfound__title">This page doesn’t <em>exist.</em></h1>
-          <p class="hero__lede">The link may be old or mistyped. Try one of these instead:</p>
-          <div class="hero__doors">
-            <a class="btn btn--primary btn--lg" href="/"><svg class="icon" aria-hidden="true"><use href="/images/icons.svg#arrow-left"/></svg>Back to the portfolio</a>
-            <a class="btn btn--outline btn--lg" href="/freelance">Freelance services<svg class="icon icon--trail" aria-hidden="true"><use href="/images/icons.svg#arrow-right"/></svg></a>
-          </div>
+    <a class="skip" href="#content">Skip to content</a>
+    <header class="nav" id="top">
+      <div class="nav-left">
+        <a class="brand" href="/">
+          <span class="brand-text" aria-hidden="true">
+            <span class="ghost">~/christopher-meyer</span>
+            <span class="typed" id="typed"></span>
+            <span class="cursor" id="cursor"></span>
+          </span>
+          <span class="sr-only">~/christopher-meyer, home</span>
+        </a>
+        <div class="eyes" aria-hidden="true">
+          <canvas id="eyes" width="42" height="34"></canvas>
         </div>
       </div>
-    </section>
-  </main>
+      <div class="nav-right">
+        <nav class="nav-links" aria-label="Sections">
+          <a href="/#projects">Projects</a>
+          <a href="/#experience">Experience</a>
+          <a href="/blog/">Blog</a>
+          <a href="/#contact">Contact</a>
+        </nav>
+        <button
+          class="theme-toggle"
+          id="theme-toggle"
+          type="button"
+          role="switch"
+          aria-checked="false"
+          aria-label="Switch to dark theme"
+        >
+          <svg class="theme-icon icon-sun" viewBox="0 0 24 24" aria-hidden="true">
+            <circle cx="12" cy="12" r="4"></circle>
+            <path d="M12 2v2"></path>
+            <path d="M12 20v2"></path>
+            <path d="M4.93 4.93l1.41 1.41"></path>
+            <path d="M17.66 17.66l1.41 1.41"></path>
+            <path d="M2 12h2"></path>
+            <path d="M20 12h2"></path>
+            <path d="M6.34 17.66l-1.41 1.41"></path>
+            <path d="M19.07 4.93l-1.41 1.41"></path>
+          </svg>
+          <svg class="theme-icon icon-moon" viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"></path>
+          </svg>
+          <span class="switch" aria-hidden="true">
+            <span class="switch-thumb"></span>
+          </span>
+        </button>
+      </div>
+    </header>
 
-  <!-- shared:footer -->
-  <footer class="site-footer">
-    <div class="container site-footer__inner">
-      <p><span class="prompt">$</span> © <span data-current-year>2026</span> christopher meyer</p>
-      <ul class="site-footer__links" role="list">
-        <li><a href="https://github.com/cameyer260" target="_blank" rel="noreferrer"><svg class="icon" aria-hidden="true"><use href="/images/icons.svg#github"/></svg>GitHub</a></li>
-        <li><a href="https://www.linkedin.com/in/cameyer06/" target="_blank" rel="noreferrer"><svg class="icon" aria-hidden="true"><use href="/images/icons.svg#linkedin"/></svg>LinkedIn</a></li>
-        <li><a href="mailto:cameyer06@gmail.com"><svg class="icon" aria-hidden="true"><use href="/images/icons.svg#mail"/></svg>Email</a></li>
+    <main id="content" class="page">
+      <header class="page-head">
+        <p class="eyebrow rise" style="--i: 0">404</p>
+        <h1 class="page-title rise" style="--i: 1">Page not found</h1>
+        <p class="page-lede rise" style="--i: 2">
+          Nothing lives at this address. Head back <a href="/">home</a> or over to the <a href="/blog/">blog</a>.
+        </p>
+      </header>
+
+      <div class="halftone" aria-hidden="true">
+        <canvas id="halftone"></canvas>
+      </div>
+    </main>
+
+    <footer class="site-footer">
+      <p>© 2026 Christopher Meyer</p>
+      <ul class="footer-links">
+        <li><a href="/blog/">Blog</a></li>
+        <li><a href="https://github.com/cameyer260" target="_blank" rel="noopener noreferrer">GitHub</a></li>
+        <li><a href="https://www.linkedin.com/in/cameyer06/" target="_blank" rel="noopener noreferrer">LinkedIn</a></li>
+        <li><a href="https://x.com/christopherm837" target="_blank" rel="noopener noreferrer">X</a></li>
+        <li><a href="mailto:cameyer06@gmail.com">Email</a></li>
       </ul>
-    </div>
-  </footer>
-  <!-- /shared:footer -->
-</body>
+    </footer>
+    <script src="/main.js"></script>
+  </body>
 </html>

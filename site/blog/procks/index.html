@@ -1,0 +1,812 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta
+      name="description"
+      content="Procks: a mobile social networking application on iOS and Android for connecting with others near you. How I took the app over, rebuilt it, and shipped it."
+    />
+    <meta name="theme-color" content="#f8f6f4" />
+    <title>Procks · Christopher Meyer</title>
+    <script>
+      (function () {
+        var theme = "light";
+        try {
+          var stored = localStorage.getItem("theme");
+          if (stored === "light" || stored === "dark") theme = stored;
+          else if (window.matchMedia("(prefers-color-scheme: dark)").matches) theme = "dark";
+        } catch (e) {}
+        var root = document.documentElement;
+        root.setAttribute("data-theme", theme);
+        root.style.colorScheme = theme;
+        root.style.background = theme === "dark" ? "#141210" : "#f8f6f4";
+        root.style.color = theme === "dark" ? "#f3efea" : "#000000";
+        var meta = document.querySelector('meta[name="theme-color"]');
+        if (meta) meta.setAttribute("content", theme === "dark" ? "#141210" : "#f8f6f4");
+        // Entrance animations play on the first load of each page in a tab. Later loads in that tab
+        // (moving between pages, clicking the name, refreshing) start finished. styles.css and
+        // main.js read these classes. sessionStorage is per tab and clears when the tab closes.
+        try {
+          var page = location.pathname.replace(/index\.html$/, "");
+          var seen = JSON.parse(sessionStorage.getItem("seen-pages") || "[]");
+          if (seen.length) root.classList.add("site-seen");
+          if (seen.indexOf(page) !== -1) root.classList.add("page-seen");
+          else sessionStorage.setItem("seen-pages", JSON.stringify(seen.concat(page)));
+        } catch (e) {}
+      })();
+    </script>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:ital,wght@0,400;0,500;0,600;1,400&family=IBM+Plex+Sans:wght@400;500&display=swap"
+    />
+    <link rel="stylesheet" href="/styles.css" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+  </head>
+  <body>
+    <svg class="sprite" aria-hidden="true" focusable="false">
+      <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M7 7h10v10" /><path d="M7 17 17 7" /></symbol>
+    </svg>
+
+    <a class="skip" href="#content">Skip to content</a>
+    <header class="nav" id="top">
+      <div class="nav-left">
+        <a class="brand" href="/">
+          <span class="brand-text" aria-hidden="true">
+            <span class="ghost">~/christopher-meyer</span>
+            <span class="typed" id="typed"></span>
+            <span class="cursor" id="cursor"></span>
+          </span>
+          <span class="sr-only">~/christopher-meyer, home</span>
+        </a>
+        <div class="eyes" aria-hidden="true">
+          <canvas id="eyes" width="42" height="34"></canvas>
+        </div>
+      </div>
+      <div class="nav-right">
+        <nav class="nav-links" aria-label="Sections">
+          <a href="/#projects">Projects</a>
+          <a href="/#experience">Experience</a>
+          <a href="/blog/" aria-current="true">Blog</a>
+          <a href="/#contact">Contact</a>
+        </nav>
+        <button
+          class="theme-toggle"
+          id="theme-toggle"
+          type="button"
+          role="switch"
+          aria-checked="false"
+          aria-label="Switch to dark theme"
+        >
+          <svg class="theme-icon icon-sun" viewBox="0 0 24 24" aria-hidden="true">
+            <circle cx="12" cy="12" r="4"></circle>
+            <path d="M12 2v2"></path>
+            <path d="M12 20v2"></path>
+            <path d="M4.93 4.93l1.41 1.41"></path>
+            <path d="M17.66 17.66l1.41 1.41"></path>
+            <path d="M2 12h2"></path>
+            <path d="M20 12h2"></path>
+            <path d="M6.34 17.66l-1.41 1.41"></path>
+            <path d="M19.07 4.93l-1.41 1.41"></path>
+          </svg>
+          <svg class="theme-icon icon-moon" viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"></path>
+          </svg>
+          <span class="switch" aria-hidden="true">
+            <span class="switch-thumb"></span>
+          </span>
+        </button>
+      </div>
+    </header>
+
+    <main id="content" class="page">
+      <article class="post">
+        <a class="back link" href="/blog/">← All posts</a>
+        <header class="post-head">
+          <p class="eyebrow rise" style="--i: 0">~/blog/procks</p>
+          <h1 class="page-title rise" style="--i: 1">
+            Procks: a mobile social networking application on iOS and Android for connecting with others near you
+          </h1>
+          <p class="post-meta rise" style="--i: 2">
+            <span class="chip">002</span>
+            <time datetime="2026-12-06">Dec 6, 2026</time>
+          </p>
+        </header>
+        <div class="post-layout">
+          <div class="prose">
+            <h2 id="the-project">The project</h2>
+
+            <p>
+              <a href="https://procks.com" target="_blank" rel="noopener noreferrer">Procks</a> is a mobile app on iOS
+              and Android that allows users to see and interact with others within 100 feet of them. Users can post a
+              Prock, a brief text post that others within proximity to them can be notified of (if they have
+              notifications enabled), read, and reply to. Procks are text only and disappear after one hour. Users can
+              also see the profiles of those within 100 feet of them and can request to message them directly. The
+              purpose of the app is to allow users to connect with others near them digitally. An example use case for
+              the app could be that you are boarding a plane but don't like your seat and want to trade with someone.
+              You could open the app, post a Prock, and others on the plane could see it or be notified of it and
+              trade seats with you.
+            </p>
+
+            <p>
+              My client came to me with the app half-finished. It did not yet work reliably on its core features and
+              had not been receiving the development progress he'd been looking for, so he hired me to take over. I
+              spent the first month planning the work out with him and moving all the IP over from the previous
+              developer to my accounts, including the code, backend, app listings—everything. After receiving the
+              different pieces one by one, I started to learn the system and how everything was built, and to fix the
+              highest-priority items first, like security (removing old access and exposed keys, tightening up access
+              rules). In the following couple of months, I drove the app to a polished MVP that hits all of its core
+              promises and functionality, and shipped it to both app stores with its existing users moved over. I
+              rebuilt the backend entirely and heavily improved and optimized the frontend while adding some
+              functionality as well, like direct messaging, a panel for moderators with a full report system, and
+              private places. For the tech stack, I kept Flutter so I could write code once and run it on both iOS and
+              Android; Firebase for the backend, with Cloud Functions on Node, Firestore as the database, Cloud
+              Storage for profile pictures, and Firebase Auth and Cloud Messaging for sign-in and push notifications;
+              and I added smaller portions of Swift and Kotlin to handle background location and motion detection.
+            </p>
+
+            <figure class="fig" id="fig-timeline" style="--fig-w: 760">
+              <div class="fig-scroll">
+                <svg viewBox="0 0 760 224" role="img" aria-label="Timeline in three phases: the handover from August 23 to September 19, the rebuild from September 20 to October 31, and the live app from November 1, with the new backend going live November 1 and versions 1.12 and 1.13 released November 11 and 25." xmlns="http://www.w3.org/2000/svg">
+                  <defs>
+                    <marker id="f1-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="ink"/></marker>
+                    <marker id="f1-h" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="9" markerHeight="9" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="hi"/></marker>
+                  </defs>
+                  <rect x="18.4" y="8" width="189.8" height="122" class="box-quiet"/>
+                  <text x="28.4" y="28" class="tb">Handover</text>
+                  <text x="28.4" y="43" class="tm">Aug 23 – Sep 19</text>
+                  <text x="28.4" y="64" class="ts">planning with my client;</text>
+                  <text x="28.4" y="78" class="ts">moved code, Firebase,</text>
+                  <text x="28.4" y="92" class="ts">both app stores and</text>
+                  <text x="28.4" y="106" class="ts">email to my accounts;</text>
+                  <text x="28.4" y="120" class="ts">security cleanup</text>
+                  <rect x="211.2" y="8" width="286.2" height="122" class="box-quiet"/>
+                  <text x="221.2" y="28" class="tb">Rebuild</text>
+                  <text x="221.2" y="43" class="tm">Sep 20 – Oct 31</text>
+                  <text x="221.2" y="64" class="ts">new backend; app reworked around</text>
+                  <text x="221.2" y="78" class="ts">the live app's screens;</text>
+                  <text x="221.2" y="92" class="ts">built, shown to my client, revised;</text>
+                  <text x="221.2" y="106" class="ts">tested on real phones</text>
+                  <rect x="500.5" y="8" width="238" height="122" class="box-quiet"/>
+                  <text x="510.5" y="28" class="tb">Live</text>
+                  <text x="510.5" y="43" class="tm">Nov 1 – now</text>
+                  <text x="510.5" y="64" class="ts">updates in both stores;</text>
+                  <text x="510.5" y="78" class="ts">fixes from real use;</text>
+                  <text x="510.5" y="92" class="ts">cost and battery work;</text>
+                  <text x="510.5" y="106" class="ts">moderation tools</text>
+                  <line x1="10" y1="150" x2="748" y2="150" class="ln" marker-end="url(#f1-a)"/>
+                  <text x="748" y="142" class="tm" text-anchor="end">today</text>
+                  <line x1="209.7" y1="145" x2="209.7" y2="155" class="axis"/>
+                  <line x1="16.9" y1="158" x2="16.9" y2="170" class="rule"/>
+                  <text x="12.9" y="184" class="tm">Aug 23</text>
+                  <text x="12.9" y="199" class="t">Started</text>
+                  <circle cx="16.9" cy="150" r="5.5" class="ink ring"><title>Aug 23, 2026: Started</title></circle>
+                  <line x1="499" y1="158" x2="499" y2="170" class="rule"/>
+                  <text x="503" y="184" class="tm" text-anchor="end">Nov 1</text>
+                  <text x="503" y="199" class="t" text-anchor="end">New backend live,</text>
+                  <text x="503" y="214" class="t" text-anchor="end">users moved over</text>
+                  <circle cx="499" cy="150" r="5.5" class="hi ring"><title>Nov 1, 2026: New backend live, users moved over</title></circle>
+                  <line x1="567.8" y1="158" x2="567.8" y2="170" class="rule"/>
+                  <text x="567.8" y="184" class="tm" text-anchor="middle">Nov 11</text>
+                  <text x="567.8" y="199" class="t" text-anchor="middle">1.12 released</text>
+                  <circle cx="567.8" cy="150" r="5.5" class="hi ring"><title>Nov 11, 2026: 1.12 released</title></circle>
+                  <line x1="664.2" y1="158" x2="664.2" y2="170" class="rule"/>
+                  <text x="660.2" y="184" class="tm">Nov 25</text>
+                  <text x="660.2" y="199" class="t">1.13 released</text>
+                  <circle cx="664.2" cy="150" r="5.5" class="hi ring"><title>Nov 25, 2026: 1.13 released</title></circle>
+                </svg>
+              </div>
+              <figcaption>
+                <span class="fig-num">Figure 1.</span> About three and a half months so far. The first four weeks were
+                the handover: planning the work with my client, moving the code, the Firebase project, both app store
+                listings and the company email over to my accounts, and locking it all down. Coral marks what reached
+                production; 1.12 and 1.13 went to both stores.
+              </figcaption>
+            </figure>
+
+            <h2 id="system-design">System design</h2>
+
+            <p>
+              The app consists of a few main pieces that fit together coherently to run everything: the background
+              location service on the phone, Cloud Functions for the API, and Firestore and Cloud Storage for the
+              data.
+            </p>
+
+            <figure class="fig" id="fig-architecture" style="--fig-w: 736">
+              <div class="fig-scroll">
+                <svg viewBox="0 0 736 330" role="img" aria-label="Architecture: the frontend, the phone, calls Cloud Functions on the Firebase backend for everything about other people; the functions read and write Firestore and Cloud Storage and send push notifications. The phone reads only its own account and profile directly." xmlns="http://www.w3.org/2000/svg">
+                  <defs>
+                    <marker id="f2-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="ink"/></marker>
+                    <marker id="f2-h" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="9" markerHeight="9" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="hi"/></marker>
+                  </defs>
+                  <g transform="translate(0,26)">
+                  <rect x="10" y="50" width="190" height="236" class="box"/>
+                  <text x="24" y="74" class="tb">Frontend: the phone</text>
+                  <text x="24" y="90" class="tm">Flutter, iOS + Android</text>
+                  <rect x="24" y="104" width="162" height="48" class="box"/>
+                  <text x="36" y="124" class="t">Flutter (Dart)</text>
+                  <text x="36" y="140" class="tm">screens, app logic</text>
+                  <rect x="24" y="162" width="162" height="48" class="box"/>
+                  <text x="36" y="182" class="t">Swift / Kotlin</text>
+                  <text x="36" y="198" class="tm">background GPS, motion</text>
+                  <rect x="24" y="220" width="162" height="48" class="box"/>
+                  <text x="36" y="240" class="t">Private places</text>
+                  <text x="36" y="256" class="tm">never leave the phone</text>
+                  <line x1="200" y1="120" x2="315" y2="120" class="ln-hi" marker-end="url(#f2-h)"/>
+                  <text x="252" y="110" class="tb" text-anchor="middle">callables</text>
+                  <text x="252" y="138" class="tm" text-anchor="middle">share location</text>
+                  <text x="252" y="152" class="tm" text-anchor="middle">who's nearby?</text>
+                  <text x="252" y="166" class="tm" text-anchor="middle">chat, Procks…</text>
+                  <line x1="316" y1="262" x2="201" y2="262" class="ln" marker-end="url(#f2-a)"/>
+                  <g transform="translate(16,0)">
+                  <rect x="288" y="10" width="430" height="286" class="zone"/>
+                  <text x="300" y="32" class="tb">Backend (Firebase)</text>
+                  <rect x="300" y="50" width="180" height="160" class="box"/>
+                  <text x="314" y="74" class="tb">Cloud Functions</text>
+                  <text x="314" y="90" class="tm">Node 24, 72 functions</text>
+                  <text x="314" y="112" class="ts">checks access first</text>
+                  <text x="314" y="129" class="ts">who's nearby</text>
+                  <text x="314" y="146" class="ts">arrival alerts</text>
+                  <text x="314" y="163" class="ts">Procks, chat, reports</text>
+                  <text x="314" y="180" class="ts">moderation</text>
+                  <rect x="550" y="50" width="160" height="110" class="box"/>
+                  <text x="564" y="74" class="tb">Firestore</text>
+                  <text x="564" y="98" class="ts">accounts, profiles</text>
+                  <text x="564" y="115" class="ts">chats, Procks</text>
+                  <text x="564" y="132" class="ts">latest locations</text>
+                  <rect x="550" y="180" width="160" height="60" class="box"/>
+                  <text x="564" y="204" class="tb">Cloud Storage</text>
+                  <text x="564" y="222" class="ts">private photos</text>
+                  <rect x="300" y="236" width="180" height="50" class="box"/>
+                  <text x="314" y="256" class="tb">Push notifications</text>
+                  <text x="314" y="273" class="tm">FCM (APNs on iPhones)</text>
+                  <line x1="480" y1="100" x2="549" y2="100" class="ln" marker-end="url(#f2-a)"/>
+                  <text x="515" y="80" class="tm" text-anchor="middle">reads,</text>
+                  <text x="515" y="92" class="tm" text-anchor="middle">writes</text>
+                  <line x1="480" y1="200" x2="549" y2="200" class="ln" marker-end="url(#f2-a)"/>
+                  <text x="515" y="193" class="tm" text-anchor="middle">photos</text>
+                  <line x1="390" y1="210" x2="390" y2="235" class="ln" marker-end="url(#f2-a)"/>
+                  <text x="398" y="227" class="tm">alerts</text>
+                  </g>
+                  </g>
+                  <path d="M150,76 V22 H646 V75" class="ln-dash" marker-end="url(#f2-a)"/>
+                  <text x="398" y="14" class="ts" text-anchor="middle">the phone reads only its own account and profile directly</text>
+                </svg>
+              </div>
+              <figcaption>
+                <span class="fig-num">Figure 2.</span> The frontend (the phone) reaches the Firebase backend through
+                Cloud Functions. It can read its own account and profile straight from Firestore, but anything about
+                another person goes through a function that checks access first. Phones can't open Storage at all.
+              </figcaption>
+            </figure>
+
+            <ul>
+              <li>
+                <strong>Frontend: background location.</strong> The phone continues sharing its location with the
+                server all day via background location tracking. On Android, a foreground service keeps the app
+                running and uploading location in the background. On iOS, the app keeps running in the background as
+                long as it's receiving location updates.
+              </li>
+              <li>
+                <strong>Backend: the API (Cloud Functions).</strong> Callable Cloud Functions allow users to get the
+                data they need without giving the app direct read access to anyone else's data in the database. Each
+                function checks what the user is allowed to see (a verified email, blocks and bans), and the server
+                handles all the logic, including the proximity logic: working out who is nearby and sending arrival
+                alerts.
+              </li>
+              <li>
+                <strong>Backend: the database (Firestore and Cloud Storage).</strong> Firestore's security rules only
+                let users read their own account and profile records, no one else's directly, and photo storage is
+                closed off completely.
+              </li>
+            </ul>
+
+            <p>
+              When a phone shares its location, a Cloud Function refuses readings with GPS accuracy worse than 50 m,
+              and once a reading passes that check, it computes a geohash for it and stores the two together, keeping
+              only the latest reading per user. A geohash encodes a location's coordinates as a short string, where
+              places close together share the same starting characters, which effectively divides the map into a grid
+              of cells. A Firestore trigger (also a Cloud Function) runs on these location updates, checking whether
+              anyone new is now within range and, if so, sending them an arrival alert via FCM and APNs.
+            </p>
+
+            <p>
+              When the user opens the People Nearby page, the app asks the server, &quot;Who is nearby?&quot; The
+              server runs a geospatial query over only the handful of geohash cells within about 58 meters of them
+              (100 feet plus some room for GPS error), instead of going down a list of every user in the application.
+              Then it measures the exact distance to each person it finds, keeps only those within 100 feet, filters
+              out anyone blocked, and sends back their profiles with rough, smoothed distances, never coordinates.
+              That way, the app knows just enough for its core functionality, and no more.
+            </p>
+
+            <figure class="fig" id="fig-geohash" style="--fig-w: 680">
+              <div class="fig-scroll">
+                <svg viewBox="0 0 680 446" role="img" aria-label="Geohash search: the server searches only the six grid cells a 58 meter circle around you can reach, then measures exact distances and shows only people within 100 feet." xmlns="http://www.w3.org/2000/svg">
+                  <defs><clipPath id="f3-clip"><rect x="20" y="10" width="640" height="400"/></clipPath></defs>
+                  <g clip-path="url(#f3-clip)">
+                  <rect x="202.7" y="58" width="156" height="101.3" class="cell-hit"/>
+                  <rect x="202.7" y="159.3" width="156" height="101.3" class="cell-hit"/>
+                  <rect x="202.7" y="260.7" width="156" height="101.3" class="cell-hit"/>
+                  <rect x="358.7" y="58" width="156" height="101.3" class="cell-hit"/>
+                  <rect x="358.7" y="159.3" width="156" height="101.3" class="cell-hit"/>
+                  <rect x="358.7" y="260.7" width="156" height="101.3" class="cell-hit"/>
+                  <line x1="46.7" y1="10" x2="46.7" y2="410" class="cell"/>
+                  <line x1="202.7" y1="10" x2="202.7" y2="410" class="cell"/>
+                  <line x1="20" y1="58" x2="660" y2="58" class="cell"/>
+                  <line x1="358.7" y1="10" x2="358.7" y2="410" class="cell"/>
+                  <line x1="20" y1="159.3" x2="660" y2="159.3" class="cell"/>
+                  <line x1="514.7" y1="10" x2="514.7" y2="410" class="cell"/>
+                  <line x1="20" y1="260.7" x2="660" y2="260.7" class="cell"/>
+                  <line x1="20" y1="362" x2="660" y2="362" class="cell"/>
+                  </g>
+                  <rect x="20" y="10" width="640" height="400" class="frame"/>
+                  <circle cx="340" cy="210" r="77.3" class="ln-dash"/>
+                  <circle cx="340" cy="210" r="40.6" class="ln"/>
+                  <circle cx="73.3" cy="236.7" r="4.5" class="faint"/>
+                  <circle cx="593.3" cy="356.7" r="4.5" class="faint"/>
+                  <circle cx="613.3" cy="50" r="4.5" class="faint"/>
+                  <circle cx="126.7" cy="376.7" r="4.5" class="faint"/>
+                  <circle cx="420" cy="30" r="4.5" class="faint"/>
+                  <circle cx="466.7" cy="100.7" r="4.5" class="hollow"/>
+                  <circle cx="230.7" cy="327.3" r="4.5" class="hollow"/>
+                  <circle cx="486.7" cy="292.7" r="4.5" class="hollow"/>
+                  <circle cx="313.3" cy="199.3" r="4.5" class="ink"/>
+                  <circle cx="364" cy="191.3" r="4.5" class="ink"/>
+                  <circle cx="340" cy="210" r="6.5" class="hi ring"/>
+                  <text x="340" y="234" class="tb" text-anchor="middle">you</text>
+                  <line x1="381.6" y1="210" x2="426.6" y2="210" class="rule"/>
+                  <text x="430.6" y="214" class="ts">100 ft</text>
+                  <text x="340" y="303.3" class="ts" text-anchor="middle">search radius ≈ 58 m</text>
+                  <text x="212.7" y="78" class="tb">searched cells</text>
+                  <text x="124.7" y="112.7" class="tm" text-anchor="middle">one cell ≈ 117 × 76 m</text>
+                  <circle cx="28" cy="428" r="4.5" class="ink"/>
+                  <text x="40" y="432" class="ts">within 100 ft: shown</text>
+                  <circle cx="248" cy="428" r="4.5" class="hollow"/>
+                  <text x="260" y="432" class="ts">searched, then too far</text>
+                  <circle cx="478" cy="428" r="4.5" class="faint"/>
+                  <text x="490" y="432" class="ts">never read</text>
+                </svg>
+              </div>
+              <figcaption>
+                <span class="fig-num">Figure 3.</span> The server files each location under its geohash, a cell on a
+                grid like this one. To answer “who's nearby?” it reads only the cells a 58 m circle around you can
+                reach (100 ft plus room for GPS error), then measures the exact distance to each person it finds.
+                Everyone else is never read at all. Drawn to scale for about 40° N; cells get taller farther north.
+              </figcaption>
+            </figure>
+
+            <p>
+              Two things likely come to mind for someone reading this:
+            </p>
+
+            <ol>
+              <li>
+                How do you make this secure and protect users' privacy?
+              </li>
+              <li>
+                How could this scale?
+              </li>
+            </ol>
+
+            <h2 id="making-it-safe">Making it safe</h2>
+
+            <p>
+              As I said above, users never see each other's exact locations, nor can they. Location data stays
+              protected on the server, and it is ephemeral: the server only keeps each user's latest location, not a
+              history of where they've been. It stops counting within minutes unless their phone sends a fresh one,
+              and Firestore deletes it automatically with a TTL (time-to-live) policy.
+            </p>
+
+            <figure class="fig" id="fig-privacy" style="--fig-w: 720">
+              <div class="fig-scroll">
+                <svg viewBox="0 0 720 192" role="img" aria-label="What each side knows: the phone has the exact location and keeps private places and motion activity to itself; the server keeps only the latest location, which expires in minutes; other people get a name, a photo and a rough distance, never coordinates." xmlns="http://www.w3.org/2000/svg">
+                  <defs>
+                    <marker id="f4-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="ink"/></marker>
+                    <marker id="f4-h" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="9" markerHeight="9" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="hi"/></marker>
+                  </defs>
+                  <rect x="10" y="20" width="180" height="162" class="box"/>
+                  <text x="24" y="44" class="tb">Your phone</text>
+                  <text x="24" y="72" class="ts">exact GPS location</text>
+                  <rect x="18" y="104" width="164" height="70" class="box-soft-flat"/>
+                  <text x="28" y="124" class="tm">stays on the phone:</text>
+                  <text x="28" y="144" class="ts">private places</text>
+                  <text x="28" y="162" class="ts">motion activity</text>
+                  <rect x="270" y="20" width="180" height="162" class="box"/>
+                  <text x="284" y="44" class="tb">Procks server</text>
+                  <text x="284" y="68" class="ts">latest location only</text>
+                  <text x="284" y="88" class="ts">replaced each upload</text>
+                  <text x="284" y="108" class="ts">expires in minutes</text>
+                  <text x="284" y="128" class="ts">no location history</text>
+                  <rect x="530" y="20" width="180" height="162" class="box"/>
+                  <text x="544" y="44" class="tb">Other people</text>
+                  <text x="544" y="68" class="ts">name, photo, profile</text>
+                  <text x="544" y="88" class="ts">rough distance</text>
+                  <text x="544" y="108" class="ts">no coordinates</text>
+                  <text x="544" y="128" class="ts">no map</text>
+                  <line x1="190" y1="80" x2="269" y2="80" class="ln" marker-end="url(#f4-a)"/>
+                  <text x="230" y="58" class="tm" text-anchor="middle">location,</text>
+                  <text x="230" y="70" class="tm" text-anchor="middle">or “hidden”</text>
+                  <line x1="450" y1="80" x2="529" y2="80" class="ln" marker-end="url(#f4-a)"/>
+                  <text x="490" y="58" class="tm" text-anchor="middle">who's near,</text>
+                  <text x="490" y="70" class="tm" text-anchor="middle">how far</text>
+                </svg>
+              </div>
+              <figcaption>
+                <span class="fig-num">Figure 4.</span> Less information survives each hop. Inside a private place the
+                phone sends only “hidden”. The server keeps one location per person, overwritten by each upload, and
+                it stops counting within minutes. Other people get a name, a photo and a distance rounded to 5 m.
+              </figcaption>
+            </figure>
+
+            <p>
+              Another step towards protecting users' privacy is private places: users can hide themselves from People
+              Nearby at up to 5 locations, such as their home or place of work, with a radius anywhere from 200 to
+              3,000 feet. Before location data is ever sent to the server, the app checks if the user is at one of
+              their private places, and if so, it sends a &quot;hidden&quot; status instead, with no coordinates. That
+              way the server never even knows where those private places are.
+            </p>
+
+            <p>
+              There are also concerns about misuse of the app, for example someone using it to stalk other people. To
+              combat this, users can block anyone, and they can report others for their posts, messages, profiles,
+              behavior on the app, etc. Those reports show up in the moderation panel I built into the app, where
+              moderators can act on them, anywhere from removing a post to banning an account. My client is able to do
+              this directly from his own phone because I made him a moderator. Profile photos also have to be taken
+              live with the front camera, and the app checks on the phone that the photo shows exactly one face (using
+              Apple's Vision framework on iOS and Google's ML Kit on Android) before accepting it.
+            </p>
+
+            <h2 id="making-it-efficient">Making it efficient</h2>
+
+            <p>
+              Making the app scale was a problem I definitely underestimated at the start. The nature of this
+              application makes it inherently write-heavy, and I quickly realized that while building it.
+            </p>
+
+            <p>
+              What was difficult to get right was making the app run as efficiently as possible while not compromising
+              on accuracy. In the first month or so of building the app, I focused on just making it work. I was under
+              a pretty heavy time crunch and trying to get something out there quickly, so I didn't worry about making
+              it run as efficiently as possible at the start. Phones uploaded their location every time they moved 5
+              meters, and otherwise every 15 to 30 seconds, no matter what: moving, sitting still, driving, whatever.
+              By my estimates, that's nearly 6,000 uploads a day from a single phone, even one sitting on a desk for
+              hours.
+            </p>
+
+            <p>
+              After that, I realized how inefficiently it was running and how badly it would scale. That was also when
+              I realized that Firebase is not cheap for something like this, even at low user counts. So that quickly
+              became my next priority.
+            </p>
+
+            <p>
+              In the 1.13 update, I made each phone upload according to what its user is doing. My Swift and Kotlin
+              code taps into the phone's motion sensors (Core Motion on iOS and Activity Recognition on Android) to
+              detect whether the user is moving or sitting still. Once a phone has been sitting still for a few
+              minutes, it sends one last location and then just checks in with the server every 5 minutes, without any
+              coordinates. Phones that are moving upload every 20 meters, or as often as every 2 seconds when someone
+              else is nearby. By my estimates, this takes a typical phone down to around 750 uploads and check-ins a
+              day, which should not only cut costs but also improve battery life, which was another concern I had from
+              the start.
+            </p>
+
+            <figure class="fig" id="fig-states" style="--fig-w: 760">
+              <div class="fig-scroll">
+                <svg viewBox="0 0 760 236" role="img" aria-label="Upload modes. Version 1.12 had one mode all day with GPS always on. Version 1.13 has three: still, which sends a check-in every 5 minutes without coordinates; moving, which uploads every 20 meters at most every 15 seconds; and moving near someone, which uploads as often as every 2 seconds." xmlns="http://www.w3.org/2000/svg">
+                  <defs>
+                    <marker id="f5-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="ink"/></marker>
+                    <marker id="f5-h" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="9" markerHeight="9" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="hi"/></marker>
+                  </defs>
+                  <rect x="10" y="16" width="740" height="40" class="box-quiet"/>
+                  <text x="24" y="41" class="t"><tspan class="tb">1.12</tspan>  one mode all day: GPS always on, upload every 5 m or every 15 s (30 s once resting 3 min)</text>
+                  <text x="10" y="96" class="tb">1.13</text>
+                  <rect x="10" y="110" width="180" height="112" class="box-soft"/>
+                  <text x="24" y="134" class="tb">Still</text>
+                  <text x="24" y="158" class="ts">one fix, then check-ins</text>
+                  <text x="24" y="175" class="ts">every 5 min, no coords</text>
+                  <text x="24" y="192" class="ts">GPS turned down</text>
+                  <text x="24" y="209" class="ts">stays listed 6 min</text>
+                  <rect x="290" y="110" width="180" height="112" class="box"/>
+                  <text x="304" y="134" class="tb">Moving</text>
+                  <text x="304" y="158" class="ts">upload every 20 m</text>
+                  <text x="304" y="175" class="ts">at most every 15 s</text>
+                  <text x="304" y="192" class="ts">60 s if within 20 m</text>
+                  <rect x="570" y="110" width="180" height="112" class="box"/>
+                  <text x="584" y="134" class="tb">Moving, near someone</text>
+                  <text x="584" y="158" class="ts">upload as often as</text>
+                  <text x="584" y="175" class="ts">every 2 s, so two</text>
+                  <text x="584" y="192" class="ts">phones stay in step</text>
+                  <line x1="190" y1="150" x2="289" y2="150" class="ln" marker-end="url(#f5-a)"/>
+                  <text x="240" y="141" class="tm" text-anchor="middle">starts moving</text>
+                  <line x1="290" y1="186" x2="191" y2="186" class="ln" marker-end="url(#f5-a)"/>
+                  <text x="240" y="203" class="tm" text-anchor="middle">still 2–3 min</text>
+                  <line x1="470" y1="150" x2="569" y2="150" class="ln" marker-end="url(#f5-a)"/>
+                  <text x="520" y="141" class="tm" text-anchor="middle">someone near</text>
+                  <line x1="570" y1="186" x2="471" y2="186" class="ln" marker-end="url(#f5-a)"/>
+                  <text x="520" y="203" class="tm" text-anchor="middle">no one near</text>
+                </svg>
+              </div>
+              <figcaption>
+                <span class="fig-num">Figure 5.</span> 1.12 ran one mode all day. 1.13 switches between three. A phone
+                counts as still after 2 minutes stationary by its motion sensors (Core Motion on iOS, Activity
+                Recognition on Android), or after 3 minutes within 20 m if the user didn't allow motion. Walking,
+                running, cycling or driving wakes it again. Most phones spend most of the day still, so that box is
+                where the savings come from.
+              </figcaption>
+            </figure>
+
+            <figure class="fig" id="fig-uploads" style="--fig-w: 680">
+              <div class="fig-scroll">
+                <svg viewBox="0 0 680 120" role="img" aria-label="Estimated uploads per phone per day: about 5,751 on version 1.12, about 756 on version 1.13 (486 location fixes plus 270 check-ins)." xmlns="http://www.w3.org/2000/svg">
+                  <text x="140" y="44" class="t" text-anchor="end">1.12 (before)</text>
+                  <path d="M150,24 H548.6 Q552.6,24 552.6,28 V50 Q552.6,54 548.6,54 H150 Z" class="neutral"><title>1.12: about 5,751 uploads per phone per day (estimate)</title></path><text x="560.6" y="44" class="t">5,751 uploads</text>
+                  <text x="140" y="94" class="t" text-anchor="end">1.13 (after)</text>
+                  <path d="M150,74 H198.9 Q202.9,74 202.9,78 V100 Q202.9,104 198.9,104 H150 Z" class="hi"><title>1.13: about 756 uploads per phone per day: 486 fixes and 270 check-ins (estimate)</title></path><text x="210.9" y="94" class="t">756  (486 fixes + 270 check-ins)</text>
+                  <line x1="150" y1="14" x2="150" y2="112" class="axis"/>
+                </svg>
+              </div>
+              <figcaption>
+                <span class="fig-num">Figure 6.</span> <b>Estimated uploads per phone per day.</b> An estimate from my
+                cost model of a typical day, not a measurement. Every upload is server work, so fewer uploads means a
+                smaller bill and, I expect, less battery.
+              </figcaption>
+            </figure>
+
+            <p>
+              While digging into production's actual usage, I also found a bug that was running up server costs:
+              background launching on iOS wasn't working properly. I fixed that in the same update.
+            </p>
+
+            <h2 id="testing-and-fixing-bugs">Testing and fixing bugs</h2>
+
+            <p>
+              A lot of the work on an app like this is catching bugs and fixing them quickly. One example: users
+              riding together in a car would get spammed with nearby notifications from each other. Each phone takes
+              its location readings on its own schedule, so at highway speed their locations would drift in and out of
+              proximity to one another, and they were alerted again and again. My client raised it, and I fixed it by
+              changing the rule: two people now have to be apart for 30 minutes before they can alert each other
+              again. To test the fix, I replayed hours of simulated, noisy GPS data through the server's real rules:
+              two phones driving together for two hours went from 12 nearby notifications to 1.
+            </p>
+
+            <figure class="fig" id="fig-replay" style="--fig-w: 680">
+              <div class="fig-scroll">
+                <svg viewBox="0 0 680 212" role="img" aria-label="Simulated two-hour drive with two phones in one car. The server counted the pair apart 125 times. The old rule sent 12 arrival alerts; the new rule sent 1." xmlns="http://www.w3.org/2000/svg">
+                  <rect x="360" y="24" width="11.3" height="150" class="band"/>
+                  <text x="365.6" y="17" class="tm" text-anchor="middle">tunnel</text>
+                  <rect x="585" y="24" width="11.3" height="150" class="band"/>
+                  <text x="590.6" y="17" class="tm" text-anchor="middle">tunnel</text>
+                  <line x1="210" y1="52" x2="660" y2="52" class="rule"/>
+                  <text x="196" y="50" class="t" text-anchor="end">Counted apart</text>
+                  <text x="196" y="65" class="tm" text-anchor="end">125 times</text>
+                  <line x1="210" y1="102" x2="660" y2="102" class="rule"/>
+                  <text x="196" y="100" class="t" text-anchor="end">Alerts, old rule</text>
+                  <text x="196" y="115" class="tm" text-anchor="end">12 in two hours</text>
+                  <line x1="210" y1="152" x2="660" y2="152" class="rule"/>
+                  <text x="196" y="150" class="t" text-anchor="end">Alerts, new rule</text>
+                  <text x="196" y="165" class="tm" text-anchor="end">1 in two hours</text>
+                  <line x1="218.1" y1="42" x2="218.1" y2="62" class="tick"/>
+                  <line x1="221.5" y1="42" x2="221.5" y2="62" class="tick"/>
+                  <line x1="222.8" y1="42" x2="222.8" y2="62" class="tick"/>
+                  <line x1="223.9" y1="42" x2="223.9" y2="62" class="tick"/>
+                  <line x1="224.8" y1="42" x2="224.8" y2="62" class="tick"/>
+                  <line x1="227.9" y1="42" x2="227.9" y2="62" class="tick"/>
+                  <line x1="238.2" y1="42" x2="238.2" y2="62" class="tick"/>
+                  <line x1="242.3" y1="42" x2="242.3" y2="62" class="tick"/>
+                  <line x1="243.9" y1="42" x2="243.9" y2="62" class="tick"/>
+                  <line x1="246.6" y1="42" x2="246.6" y2="62" class="tick"/>
+                  <line x1="251.3" y1="42" x2="251.3" y2="62" class="tick"/>
+                  <line x1="252.5" y1="42" x2="252.5" y2="62" class="tick"/>
+                  <line x1="254.5" y1="42" x2="254.5" y2="62" class="tick"/>
+                  <line x1="262" y1="42" x2="262" y2="62" class="tick"/>
+                  <line x1="264.5" y1="42" x2="264.5" y2="62" class="tick"/>
+                  <line x1="271.4" y1="42" x2="271.4" y2="62" class="tick"/>
+                  <line x1="274.7" y1="42" x2="274.7" y2="62" class="tick"/>
+                  <line x1="278.6" y1="42" x2="278.6" y2="62" class="tick"/>
+                  <line x1="283.2" y1="42" x2="283.2" y2="62" class="tick"/>
+                  <line x1="285.2" y1="42" x2="285.2" y2="62" class="tick"/>
+                  <line x1="289.4" y1="42" x2="289.4" y2="62" class="tick"/>
+                  <line x1="290.7" y1="42" x2="290.7" y2="62" class="tick"/>
+                  <line x1="291.3" y1="42" x2="291.3" y2="62" class="tick"/>
+                  <line x1="292.5" y1="42" x2="292.5" y2="62" class="tick"/>
+                  <line x1="294.9" y1="42" x2="294.9" y2="62" class="tick"/>
+                  <line x1="296.2" y1="42" x2="296.2" y2="62" class="tick"/>
+                  <line x1="297" y1="42" x2="297" y2="62" class="tick"/>
+                  <line x1="299.5" y1="42" x2="299.5" y2="62" class="tick"/>
+                  <line x1="300.8" y1="42" x2="300.8" y2="62" class="tick"/>
+                  <line x1="309.1" y1="42" x2="309.1" y2="62" class="tick"/>
+                  <line x1="310.4" y1="42" x2="310.4" y2="62" class="tick"/>
+                  <line x1="313.4" y1="42" x2="313.4" y2="62" class="tick"/>
+                  <line x1="326.3" y1="42" x2="326.3" y2="62" class="tick"/>
+                  <line x1="327.8" y1="42" x2="327.8" y2="62" class="tick"/>
+                  <line x1="329" y1="42" x2="329" y2="62" class="tick"/>
+                  <line x1="329.6" y1="42" x2="329.6" y2="62" class="tick"/>
+                  <line x1="330.6" y1="42" x2="330.6" y2="62" class="tick"/>
+                  <line x1="335" y1="42" x2="335" y2="62" class="tick"/>
+                  <line x1="336.9" y1="42" x2="336.9" y2="62" class="tick"/>
+                  <line x1="345.6" y1="42" x2="345.6" y2="62" class="tick"/>
+                  <line x1="353.7" y1="42" x2="353.7" y2="62" class="tick"/>
+                  <line x1="357" y1="42" x2="357" y2="62" class="tick"/>
+                  <line x1="358.2" y1="42" x2="358.2" y2="62" class="tick"/>
+                  <line x1="371.4" y1="42" x2="371.4" y2="62" class="tick"/>
+                  <line x1="374.5" y1="42" x2="374.5" y2="62" class="tick"/>
+                  <line x1="375.8" y1="42" x2="375.8" y2="62" class="tick"/>
+                  <line x1="378.6" y1="42" x2="378.6" y2="62" class="tick"/>
+                  <line x1="383.3" y1="42" x2="383.3" y2="62" class="tick"/>
+                  <line x1="387" y1="42" x2="387" y2="62" class="tick"/>
+                  <line x1="390.3" y1="42" x2="390.3" y2="62" class="tick"/>
+                  <line x1="392.1" y1="42" x2="392.1" y2="62" class="tick"/>
+                  <line x1="393.6" y1="42" x2="393.6" y2="62" class="tick"/>
+                  <line x1="395.8" y1="42" x2="395.8" y2="62" class="tick"/>
+                  <line x1="398.5" y1="42" x2="398.5" y2="62" class="tick"/>
+                  <line x1="400.7" y1="42" x2="400.7" y2="62" class="tick"/>
+                  <line x1="403.3" y1="42" x2="403.3" y2="62" class="tick"/>
+                  <line x1="408.7" y1="42" x2="408.7" y2="62" class="tick"/>
+                  <line x1="411.3" y1="42" x2="411.3" y2="62" class="tick"/>
+                  <line x1="413.5" y1="42" x2="413.5" y2="62" class="tick"/>
+                  <line x1="414.4" y1="42" x2="414.4" y2="62" class="tick"/>
+                  <line x1="422" y1="42" x2="422" y2="62" class="tick"/>
+                  <line x1="423.6" y1="42" x2="423.6" y2="62" class="tick"/>
+                  <line x1="424.8" y1="42" x2="424.8" y2="62" class="tick"/>
+                  <line x1="428.7" y1="42" x2="428.7" y2="62" class="tick"/>
+                  <line x1="430.7" y1="42" x2="430.7" y2="62" class="tick"/>
+                  <line x1="432.2" y1="42" x2="432.2" y2="62" class="tick"/>
+                  <line x1="439.8" y1="42" x2="439.8" y2="62" class="tick"/>
+                  <line x1="443.7" y1="42" x2="443.7" y2="62" class="tick"/>
+                  <line x1="444.5" y1="42" x2="444.5" y2="62" class="tick"/>
+                  <line x1="445.9" y1="42" x2="445.9" y2="62" class="tick"/>
+                  <line x1="447.8" y1="42" x2="447.8" y2="62" class="tick"/>
+                  <line x1="450.4" y1="42" x2="450.4" y2="62" class="tick"/>
+                  <line x1="451.5" y1="42" x2="451.5" y2="62" class="tick"/>
+                  <line x1="461" y1="42" x2="461" y2="62" class="tick"/>
+                  <line x1="463.9" y1="42" x2="463.9" y2="62" class="tick"/>
+                  <line x1="472.8" y1="42" x2="472.8" y2="62" class="tick"/>
+                  <line x1="475.7" y1="42" x2="475.7" y2="62" class="tick"/>
+                  <line x1="478.8" y1="42" x2="478.8" y2="62" class="tick"/>
+                  <line x1="482.6" y1="42" x2="482.6" y2="62" class="tick"/>
+                  <line x1="485.9" y1="42" x2="485.9" y2="62" class="tick"/>
+                  <line x1="487.1" y1="42" x2="487.1" y2="62" class="tick"/>
+                  <line x1="488.3" y1="42" x2="488.3" y2="62" class="tick"/>
+                  <line x1="489.5" y1="42" x2="489.5" y2="62" class="tick"/>
+                  <line x1="496.3" y1="42" x2="496.3" y2="62" class="tick"/>
+                  <line x1="499.1" y1="42" x2="499.1" y2="62" class="tick"/>
+                  <line x1="504.8" y1="42" x2="504.8" y2="62" class="tick"/>
+                  <line x1="508.1" y1="42" x2="508.1" y2="62" class="tick"/>
+                  <line x1="510.4" y1="42" x2="510.4" y2="62" class="tick"/>
+                  <line x1="514.8" y1="42" x2="514.8" y2="62" class="tick"/>
+                  <line x1="516" y1="42" x2="516" y2="62" class="tick"/>
+                  <line x1="520.7" y1="42" x2="520.7" y2="62" class="tick"/>
+                  <line x1="523.1" y1="42" x2="523.1" y2="62" class="tick"/>
+                  <line x1="524.7" y1="42" x2="524.7" y2="62" class="tick"/>
+                  <line x1="533.3" y1="42" x2="533.3" y2="62" class="tick"/>
+                  <line x1="534.6" y1="42" x2="534.6" y2="62" class="tick"/>
+                  <line x1="539.3" y1="42" x2="539.3" y2="62" class="tick"/>
+                  <line x1="544" y1="42" x2="544" y2="62" class="tick"/>
+                  <line x1="544.7" y1="42" x2="544.7" y2="62" class="tick"/>
+                  <line x1="548.4" y1="42" x2="548.4" y2="62" class="tick"/>
+                  <line x1="551" y1="42" x2="551" y2="62" class="tick"/>
+                  <line x1="561.6" y1="42" x2="561.6" y2="62" class="tick"/>
+                  <line x1="564.2" y1="42" x2="564.2" y2="62" class="tick"/>
+                  <line x1="570.8" y1="42" x2="570.8" y2="62" class="tick"/>
+                  <line x1="575.9" y1="42" x2="575.9" y2="62" class="tick"/>
+                  <line x1="576.5" y1="42" x2="576.5" y2="62" class="tick"/>
+                  <line x1="581.7" y1="42" x2="581.7" y2="62" class="tick"/>
+                  <line x1="584.5" y1="42" x2="584.5" y2="62" class="tick"/>
+                  <line x1="597.6" y1="42" x2="597.6" y2="62" class="tick"/>
+                  <line x1="599.7" y1="42" x2="599.7" y2="62" class="tick"/>
+                  <line x1="601.3" y1="42" x2="601.3" y2="62" class="tick"/>
+                  <line x1="609.5" y1="42" x2="609.5" y2="62" class="tick"/>
+                  <line x1="611.4" y1="42" x2="611.4" y2="62" class="tick"/>
+                  <line x1="612" y1="42" x2="612" y2="62" class="tick"/>
+                  <line x1="615.9" y1="42" x2="615.9" y2="62" class="tick"/>
+                  <line x1="619.7" y1="42" x2="619.7" y2="62" class="tick"/>
+                  <line x1="623.9" y1="42" x2="623.9" y2="62" class="tick"/>
+                  <line x1="624.8" y1="42" x2="624.8" y2="62" class="tick"/>
+                  <line x1="626.1" y1="42" x2="626.1" y2="62" class="tick"/>
+                  <line x1="628.7" y1="42" x2="628.7" y2="62" class="tick"/>
+                  <line x1="631.8" y1="42" x2="631.8" y2="62" class="tick"/>
+                  <line x1="632.7" y1="42" x2="632.7" y2="62" class="tick"/>
+                  <line x1="639.4" y1="42" x2="639.4" y2="62" class="tick"/>
+                  <line x1="647.7" y1="42" x2="647.7" y2="62" class="tick"/>
+                  <line x1="651.9" y1="42" x2="651.9" y2="62" class="tick"/>
+                  <line x1="657.1" y1="42" x2="657.1" y2="62" class="tick"/>
+                  <circle cx="210.6" cy="102" r="5.5" class="hi ring"><title>Old rule: alert at 0.2 min</title></circle>
+                  <circle cx="252" cy="102" r="5.5" class="hi ring"><title>Old rule: alert at 11.2 min</title></circle>
+                  <circle cx="289.8" cy="102" r="5.5" class="hi ring"><title>Old rule: alert at 21.3 min</title></circle>
+                  <circle cx="328.1" cy="102" r="5.5" class="hi ring"><title>Old rule: alert at 31.5 min</title></circle>
+                  <circle cx="371.5" cy="102" r="5.5" class="hi ring"><title>Old rule: alert at 43.1 min</title></circle>
+                  <circle cx="409.1" cy="102" r="5.5" class="hi ring"><title>Old rule: alert at 53.1 min</title></circle>
+                  <circle cx="446.7" cy="102" r="5.5" class="hi ring"><title>Old rule: alert at 63.1 min</title></circle>
+                  <circle cx="485.3" cy="102" r="5.5" class="hi ring"><title>Old rule: alert at 73.4 min</title></circle>
+                  <circle cx="524.2" cy="102" r="5.5" class="hi ring"><title>Old rule: alert at 83.8 min</title></circle>
+                  <circle cx="563.7" cy="102" r="5.5" class="hi ring"><title>Old rule: alert at 94.3 min</title></circle>
+                  <circle cx="602.7" cy="102" r="5.5" class="hi ring"><title>Old rule: alert at 104.7 min</title></circle>
+                  <circle cx="640.9" cy="102" r="5.5" class="hi ring"><title>Old rule: alert at 114.9 min</title></circle>
+                  <circle cx="210.6" cy="152" r="5.5" class="hi ring"><title>New rule: alert at 0.2 min</title></circle>
+                  <line x1="210" y1="182" x2="660" y2="182" class="axis"/>
+                  <line x1="210" y1="182" x2="210" y2="187" class="axis"/>
+                  <text x="210" y="200" class="tm" text-anchor="middle">0</text>
+                  <line x1="322.5" y1="182" x2="322.5" y2="187" class="axis"/>
+                  <text x="322.5" y="200" class="tm" text-anchor="middle">30</text>
+                  <line x1="435" y1="182" x2="435" y2="187" class="axis"/>
+                  <text x="435" y="200" class="tm" text-anchor="middle">60</text>
+                  <line x1="547.5" y1="182" x2="547.5" y2="187" class="axis"/>
+                  <text x="547.5" y="200" class="tm" text-anchor="middle">90</text>
+                  <line x1="660" y1="182" x2="660" y2="187" class="axis"/>
+                  <text x="660" y="200" class="tm" text-anchor="end">120 min</text>
+                </svg>
+              </div>
+              <figcaption>
+                <span class="fig-num">Figure 7.</span> <b>Simulated, not measured.</b> A two-hour highway drive at 67
+                mph: two phones in one car, each uploading every 5 seconds on its own clock, with two 3-minute
+                tunnels. I replayed it through the server's real alert code before and after the fix. The phones never
+                parted, but the server counted them apart 125 times. The old rule (alert again once 10 minutes had
+                passed) fired 12 times; the new one (alert again only after 30 minutes apart) fired once. All five
+                simulated drives gave the same 12 → 1.
+              </figcaption>
+            </figure>
+
+            <h2 id="what-i-learned">What I learned</h2>
+
+            <p>
+              This all leads me to today. I am working with my client to determine what the next steps forward are
+              going to be. I have learned so much from working on this project by being forced to come face to face
+              with many of the things you hear about in the classroom but never fully get until you experience them
+              yourself: security, privacy, scalability, cost, testing, and shipping to real users. Some of the larger
+              takeaways:
+            </p>
+
+            <ol>
+              <li>
+                As an engineer, you will probably almost always underestimate how long something will take. Time is
+                your biggest constraint. You <em>can</em> figure out anything, but <em>it will take time to do
+                so.</em>
+              </li>
+              <li>
+                Use the latest and greatest. Adopt new technology fast. Some of the biggest bursts in productivity I
+                had while working on this project came after I started using a new tool I had been too ignorant to try
+                before. We are people; we get into rhythms. That's expected, and good to some extent. Rhythms and
+                habits are what keep you moving, and constantly switching from one tool to the next while never
+                mastering any of them will obviously slow you down. But what can also slow you down is much more
+                subtle and much more normalized: <em>ignorance</em>. Try new things and adapt fast.
+              </li>
+            </ol>
+
+            <p>
+              Thank you to my client for taking a shot on me and giving me the opportunity to work on such a project,
+              and thank you to anyone who made it this far!
+            </p>
+          </div>
+          <nav class="post-toc" aria-label="On this page">
+            <p class="post-toc-title">On this page</p>
+            <ol>
+              <li><a href="#the-project">The project</a></li>
+              <li><a href="#system-design">System design</a></li>
+              <li><a href="#making-it-safe">Making it safe</a></li>
+              <li><a href="#making-it-efficient">Making it efficient</a></li>
+              <li><a href="#testing-and-fixing-bugs">Testing and fixing bugs</a></li>
+              <li><a href="#what-i-learned">What I learned</a></li>
+            </ol>
+          </nav>
+        </div>
+        <footer class="post-foot">
+          <a class="back link" href="/blog/">← All posts</a>
+        </footer>
+      </article>
+    </main>
+
+    <footer class="site-footer">
+      <p>© 2026 Christopher Meyer</p>
+      <ul class="footer-links">
+        <li><a href="/blog/">Blog</a></li>
+        <li><a href="https://github.com/cameyer260" target="_blank" rel="noopener noreferrer">GitHub</a></li>
+        <li><a href="https://www.linkedin.com/in/cameyer06/" target="_blank" rel="noopener noreferrer">LinkedIn</a></li>
+        <li><a href="https://x.com/christopherm837" target="_blank" rel="noopener noreferrer">X</a></li>
+        <li><a href="mailto:cameyer06@gmail.com">Email</a></li>
+      </ul>
+    </footer>
+    <script src="/main.js"></script>
+  </body>
+</html>

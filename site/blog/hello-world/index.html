@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="description" content="Hello world: the first post on Christopher Meyer's blog." />
+    <meta name="theme-color" content="#f8f6f4" />
+    <title>Hello world · Christopher Meyer</title>
+    <script>
+      (function () {
+        var theme = "light";
+        try {
+          var stored = localStorage.getItem("theme");
+          if (stored === "light" || stored === "dark") theme = stored;
+          else if (window.matchMedia("(prefers-color-scheme: dark)").matches) theme = "dark";
+        } catch (e) {}
+        var root = document.documentElement;
+        root.setAttribute("data-theme", theme);
+        root.style.colorScheme = theme;
+        root.style.background = theme === "dark" ? "#141210" : "#f8f6f4";
+        root.style.color = theme === "dark" ? "#f3efea" : "#000000";
+        var meta = document.querySelector('meta[name="theme-color"]');
+        if (meta) meta.setAttribute("content", theme === "dark" ? "#141210" : "#f8f6f4");
+        // Entrance animations play on the first load of each page in a tab. Later loads in that tab
+        // (moving between pages, clicking the name, refreshing) start finished. styles.css and
+        // main.js read these classes. sessionStorage is per tab and clears when the tab closes.
+        try {
+          var page = location.pathname.replace(/index\.html$/, "");
+          var seen = JSON.parse(sessionStorage.getItem("seen-pages") || "[]");
+          if (seen.length) root.classList.add("site-seen");
+          if (seen.indexOf(page) !== -1) root.classList.add("page-seen");
+          else sessionStorage.setItem("seen-pages", JSON.stringify(seen.concat(page)));
+        } catch (e) {}
+      })();
+    </script>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:ital,wght@0,400;0,500;0,600;1,400&family=IBM+Plex+Sans:wght@400;500&display=swap"
+    />
+    <link rel="stylesheet" href="/styles.css" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+  </head>
+  <body>
+    <svg class="sprite" aria-hidden="true" focusable="false">
+      <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M7 7h10v10" /><path d="M7 17 17 7" /></symbol>
+    </svg>
+
+    <a class="skip" href="#content">Skip to content</a>
+    <header class="nav" id="top">
+      <div class="nav-left">
+        <a class="brand" href="/">
+          <span class="brand-text" aria-hidden="true">
+            <span class="ghost">~/christopher-meyer</span>
+            <span class="typed" id="typed"></span>
+            <span class="cursor" id="cursor"></span>
+          </span>
+          <span class="sr-only">~/christopher-meyer, home</span>
+        </a>
+        <div class="eyes" aria-hidden="true">
+          <canvas id="eyes" width="42" height="34"></canvas>
+        </div>
+      </div>
+      <div class="nav-right">
+        <nav class="nav-links" aria-label="Sections">
+          <a href="/#projects">Projects</a>
+          <a href="/#experience">Experience</a>
+          <a href="/blog/" aria-current="true">Blog</a>
+          <a href="/#contact">Contact</a>
+        </nav>
+        <button
+          class="theme-toggle"
+          id="theme-toggle"
+          type="button"
+          role="switch"
+          aria-checked="false"
+          aria-label="Switch to dark theme"
+        >
+          <svg class="theme-icon icon-sun" viewBox="0 0 24 24" aria-hidden="true">
+            <circle cx="12" cy="12" r="4"></circle>
+            <path d="M12 2v2"></path>
+            <path d="M12 20v2"></path>
+            <path d="M4.93 4.93l1.41 1.41"></path>
+            <path d="M17.66 17.66l1.41 1.41"></path>
+            <path d="M2 12h2"></path>
+            <path d="M20 12h2"></path>
+            <path d="M6.34 17.66l-1.41 1.41"></path>
+            <path d="M19.07 4.93l-1.41 1.41"></path>
+          </svg>
+          <svg class="theme-icon icon-moon" viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"></path>
+          </svg>
+          <span class="switch" aria-hidden="true">
+            <span class="switch-thumb"></span>
+          </span>
+        </button>
+      </div>
+    </header>
+
+    <main id="content" class="page">
+      <article class="post">
+        <a class="back link" href="/blog/">← All posts</a>
+        <header class="post-head">
+          <p class="eyebrow rise" style="--i: 0">~/blog/hello-world</p>
+          <h1 class="page-title rise" style="--i: 1">Hello world</h1>
+          <p class="post-meta rise" style="--i: 2">
+            <span class="chip">001</span>
+            <time datetime="2026-11-29">Nov 29, 2026</time>
+          </p>
+        </header>
+        <div class="prose">
+          <p>Hello world.</p>
+        </div>
+        <footer class="post-foot">
+          <a class="back link" href="/blog/">← All posts</a>
+        </footer>
+      </article>
+    </main>
+
+    <footer class="site-footer">
+      <p>© 2026 Christopher Meyer</p>
+      <ul class="footer-links">
+        <li><a href="/blog/">Blog</a></li>
+        <li><a href="https://github.com/cameyer260" target="_blank" rel="noopener noreferrer">GitHub</a></li>
+        <li><a href="https://www.linkedin.com/in/cameyer06/" target="_blank" rel="noopener noreferrer">LinkedIn</a></li>
+        <li><a href="https://x.com/christopherm837" target="_blank" rel="noopener noreferrer">X</a></li>
+        <li><a href="mailto:cameyer06@gmail.com">Email</a></li>
+      </ul>
+    </footer>
+    <script src="/main.js"></script>
+  </body>
+</html>
