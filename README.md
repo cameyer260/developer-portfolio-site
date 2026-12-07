@@ -45,9 +45,12 @@ URL to `site/sitemap.xml`.
 
 There is no test suite. Against the local Wrangler server:
 
-- Look at screenshots at phone, tablet and desktop widths (390, 768, 1280px and
-  one wide screen) in both themes. Entrance animations never finish in headless
-  Chromium; pass `--force-prefers-reduced-motion` to screenshot settled pages.
+- Look at screenshots at phone, tablet and desktop widths (360, 390, 768, 1280px
+  and one wide screen) in both themes. Entrance animations never finish in
+  headless Chromium; pass `--force-prefers-reduced-motion` to screenshot settled
+  pages.
+- At phone width, open the header menu, follow a link from it, and check that the
+  links still show with JavaScript turned off.
 - Check routes, redirects and headers:
 
   ```bash
