@@ -92,7 +92,15 @@ The hidden `access_key` is Web3Forms' public key, safe to ship in HTML. The hidd
 
 - `_headers` sets `X-Content-Type-Options`, `Referrer-Policy`, `X-Frame-Options:
   DENY` and a `Permissions-Policy`. Nothing is content-hashed, so nothing gets a
-  long cache lifetime; Pages' default revalidation applies.
+  long cache lifetime; Pages' default revalidation applies
+  (`max-age=0, must-revalidate` with an ETag). Browsers keep every file but ask
+  on each visit whether it changed, and an unchanged file costs an empty 304.
+- That revalidation holds on `christophermeyer.dev` only because the Cloudflare
+  zone's **Browser Cache TTL** is set to **Respect Existing Headers** (since
+  2026-12-06). Any other value overrides Pages for CSS, JS, images, the PDF and
+  `robots.txt` (not HTML): at the previous 4 hours, returning visitors got new
+  HTML with old CSS and JS for up to 4 hours after a deploy. `pages.dev`
+  addresses are not affected by the zone setting.
 - `_redirects` keeps the previous site's addresses working.
 - `robots.txt` allows everything and points to `sitemap.xml`, which lists the home
   page and each blog page on `https://www.christophermeyer.dev`.
@@ -136,5 +144,9 @@ Not verified:
 - **Old URLs redirect instead of 404:** the resume address and `/freelance` were
   shared publicly before this version of the site.
 - **`/freelance` redirects with 302, not 301:** a freelance page may come back.
+- **Revalidate instead of content hashing:** hashed file names would need a
+  build step to rename files and rewrite every page. For one small stylesheet and
+  one small script, a 304 per file on repeat visits costs little, and every
+  deploy shows at once.
 - **Deploy by push:** Pages builds from GitHub, so the repository is the record of
   what is live.

@@ -1,6 +1,8 @@
 # Cloudflare Pages response headers. Read when `wrangler pages dev` starts.
 # No file is content-hashed, so nothing gets a long cache lifetime: everything
-# keeps Pages' default revalidation (max-age=0, must-revalidate).
+# keeps Pages' default revalidation (max-age=0, must-revalidate). On the custom
+# domain that relies on Cloudflare's Browser Cache TTL being "Respect Existing
+# Headers" (see docs/ARCHITECTURE.md).
 
 /*
   X-Content-Type-Options: nosniff
