@@ -22,6 +22,15 @@ Signature details: the header prompt `~/christopher-meyer` types itself beside a
 pair of pixel eyes that look around, the hero shows the same eyes as a dot-matrix
 display, and a band of drifting halftone dots divides the page.
 
+## Header
+
+Every page shares one header: the prompt and eyes (a link home), links to
+Projects, Experience, Blog and Contact, and the theme switch. From 760px wide the
+links sit in the header row. On narrower screens a menu button opens them, with
+the theme switch, in a panel under the header; choosing a link, tapping outside
+the header or pressing Escape closes it. Without JavaScript the links wrap onto a
+second header row and the theme switch, which needs the script, is hidden.
+
 ## Pages
 
 ### `/` — home
@@ -40,7 +49,8 @@ The project and experience wording matches the current resume.
 The index lists posts newest first, each with a number, title, optional one-line
 description and date. A post page has a title, date, the text at a readable
 measure, and inline figures. On wide screens a table of contents stays beside the
-text.
+text. On phones a figure keeps its lettering legible and scrolls sideways instead
+of shrinking.
 
 ### 404
 

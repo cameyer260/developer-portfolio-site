@@ -30,6 +30,9 @@ projects, experience, contact, blog, long-form reading, figures, form, footer).
 Colors are custom properties on `:root`, overridden under
 `html[data-theme="dark"]`.
 
+The header links sit inline from 760px; below that they move into the menu
+panel.
+
 Blog layout: pages run the full site width. Post text keeps a readable measure
 (`--measure`), figures may be wider than the text (`--fig-w` times `--fig-scale`),
 and from 1200px a sticky table of contents sits in a second column.
@@ -41,13 +44,18 @@ Fonts are IBM Plex Sans and IBM Plex Mono, loaded from Google Fonts.
 One file, `main.js`, a single plain function shared by every page. It handles:
 
 - the theme switch (the choice is stored in `localStorage`);
+- the header menu below 760px (open, and close on a link, an outside tap or
+  Escape);
 - the typed header prompt and the header eyes;
 - the hero dot-matrix eyes and the halftone band, both drawn on canvas;
 - scroll reveal;
 - the contact form.
 
-The inline `<head>` script sets the theme before first paint and records which
-pages this tab has already seen in `sessionStorage`. It adds `site-seen` and
+The inline `<head>` script sets the theme before first paint, adds a `js` class
+to `<html>`, and records which pages this tab has already seen in
+`sessionStorage`. `styles.css` reads the `js` class to show the menu button, the
+theme switch and the typed prompt only when `main.js` will run them; without it
+the header links wrap onto a second row and the full name shows. It adds `site-seen` and
 `page-seen` classes that `styles.css` and `main.js` read to skip entrance
 animations on later loads. Looping animations keep their timing across page loads
 the same way.
@@ -55,7 +63,9 @@ the same way.
 ## Blog figures
 
 Figures are inline SVG in the post's HTML, styled by the `.fig` classes so they
-follow the theme. Each figure sets `--fig-w` to its drawing width.
+follow the theme. Each figure sets `--fig-w` to its drawing width. A figure never
+renders narrower than 90% of that width, so its lettering stays legible; on
+phones it scrolls sideways in a strip that runs to the screen edges.
 
 ## Contact form
 
@@ -84,6 +94,10 @@ Checked on the local Wrangler server (2026-12-06):
 - Routes, the two redirects, the deep-path 404 and the response headers.
 - The contact form with the network call mocked: empty and invalid input, the
   sending state, success, an API failure and a network failure.
+- Phone layouts (320, 360, 390px) and tablet (768px) in both themes; the header
+  menu opening, closing on a link, an outside tap and Escape, the theme switch
+  inside it, and the no-JavaScript header. Checked in headless Chromium with a
+  touch viewport, not on a physical phone.
 
 Not verified:
 
@@ -100,6 +114,8 @@ Not verified:
   behavior, and one cached file each keeps page loads cheap.
 - **Repeated header and footer instead of includes:** includes would need a build
   step. The cost is remembering to edit every page.
+- **A menu panel below 760px:** the name, eyes, four links and theme switch don't
+  fit on one row on a phone, and the links have to stay reachable there.
 - **Web3Forms:** a contact form with no server to run. The key is public, so no
   secret has to be managed.
 - **Old URLs redirect instead of 404:** the resume address and `/freelance` were

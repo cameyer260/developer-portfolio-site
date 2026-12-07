@@ -911,6 +911,38 @@
     applyTheme(themeName() === "dark" ? "light" : "dark");
   });
 
+  // Below 760px the header links and theme switch sit in a panel the menu button opens.
+  var nav = document.querySelector(".nav");
+  var menuButton = document.getElementById("menu-toggle");
+  var menu = document.getElementById("nav-menu");
+
+  function setMenu(open) {
+    nav.classList.toggle("is-open", open);
+    menuButton.setAttribute("aria-expanded", open ? "true" : "false");
+  }
+
+  if (nav && menuButton && menu) {
+    menuButton.addEventListener("click", function () {
+      setMenu(!nav.classList.contains("is-open"));
+    });
+    // Choosing a link closes the panel, so a jump to a section on this page isn't left covered.
+    menu.addEventListener("click", function (event) {
+      if (event.target.closest("a")) setMenu(false);
+    });
+    // pointerdown rather than click: iOS Safari fires no click for a tap on plain text.
+    document.addEventListener("pointerdown", function (event) {
+      if (nav.classList.contains("is-open") && !nav.contains(event.target)) setMenu(false);
+    });
+    document.addEventListener("keydown", function (event) {
+      if (event.key !== "Escape" || !nav.classList.contains("is-open")) return;
+      setMenu(false);
+      menuButton.focus();
+    });
+    window.matchMedia("(min-width: 760px)").addEventListener("change", function () {
+      setMenu(false);
+    });
+  }
+
   // Only the home page has the contact form; blog pages share this script. The form posts to
   // Web3Forms: with fetch here, and natively (with the browser's own validation) without JS.
   if (form) {

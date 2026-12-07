@@ -16,6 +16,8 @@
           else if (window.matchMedia("(prefers-color-scheme: dark)").matches) theme = "dark";
         } catch (e) {}
         var root = document.documentElement;
+        // Tells styles.css that main.js will run, so the header links can fold into the menu button.
+        root.classList.add("js");
         root.setAttribute("data-theme", theme);
         root.style.colorScheme = theme;
         root.style.background = theme === "dark" ? "#141210" : "#f8f6f4";
@@ -63,7 +65,11 @@
           <canvas id="eyes" width="42" height="34"></canvas>
         </div>
       </div>
-      <div class="nav-right">
+      <button class="menu-toggle" id="menu-toggle" type="button" aria-expanded="false" aria-controls="nav-menu">
+        <span class="menu-icon" aria-hidden="true"></span>
+        <span class="sr-only">Menu</span>
+      </button>
+      <div class="nav-right" id="nav-menu">
         <nav class="nav-links" aria-label="Sections">
           <a href="/#projects">Projects</a>
           <a href="/#experience">Experience</a>

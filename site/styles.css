@@ -27,6 +27,7 @@
   --font-mono: "IBM Plex Mono", ui-monospace, Menlo, Consolas, monospace;
   --font-sans: "IBM Plex Sans", "Helvetica Neue", system-ui, sans-serif;
   --nav-h: 56px;
+  --nav-pad: 16px;
   --px: 1;
   --gutter: clamp(16px, 4vw, 64px);
   --wrap: min(1440px, calc(100% - 2 * var(--gutter)));
@@ -168,8 +169,8 @@ body {
   justify-content: space-between;
   gap: 12px;
   min-height: var(--nav-h);
-  padding: max(4px, env(safe-area-inset-top)) max(16px, env(safe-area-inset-right)) 4px
-    max(16px, env(safe-area-inset-left));
+  padding: max(4px, env(safe-area-inset-top)) max(var(--nav-pad), env(safe-area-inset-right)) 4px
+    max(var(--nav-pad), env(safe-area-inset-left));
   background: var(--bg);
 }
 
@@ -218,6 +219,15 @@ body {
 
 .ghost {
   visibility: hidden;
+}
+
+/* main.js types the name; without it, show the whole name with the caret after it. */
+html:not(.js) .brand-text {
+  --chars: 19;
+}
+
+html:not(.js) .ghost {
+  visibility: visible;
 }
 
 .typed {
@@ -330,6 +340,139 @@ body {
 
 .nav-links a:hover {
   color: var(--accent-strong);
+}
+
+/* Below 760px the links and the theme switch move into a panel that the menu button opens under
+   the header. Without JavaScript the button is hidden and the links wrap onto a second row. */
+.menu-toggle {
+  display: none;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  margin-right: -12px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--fg);
+  cursor: pointer;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.menu-icon,
+.menu-icon::before,
+.menu-icon::after {
+  display: block;
+  width: 18px;
+  height: 2px;
+  background: currentColor;
+  transition: transform 200ms cubic-bezier(0.22, 1, 0.36, 1), background-color 150ms ease-out;
+}
+
+.menu-icon {
+  position: relative;
+}
+
+.menu-icon::before,
+.menu-icon::after {
+  content: "";
+  position: absolute;
+  left: 0;
+}
+
+.menu-icon::before {
+  transform: translateY(-6px);
+}
+
+.menu-icon::after {
+  transform: translateY(6px);
+}
+
+.nav.is-open .menu-icon {
+  background-color: transparent;
+}
+
+.nav.is-open .menu-icon::before {
+  transform: rotate(45deg);
+}
+
+.nav.is-open .menu-icon::after {
+  transform: rotate(-45deg);
+}
+
+/* The theme switch needs main.js; without it, leave it out rather than show a dead control. */
+html:not(.js) .theme-toggle {
+  display: none;
+}
+
+@media (max-width: 759.98px) {
+  html:not(.js) .nav {
+    flex-wrap: wrap;
+  }
+
+  html:not(.js) .nav-right {
+    flex-basis: 100%;
+  }
+
+  html:not(.js) .nav-links {
+    display: flex;
+    flex-wrap: wrap;
+    margin-left: -10px;
+  }
+
+  .js .menu-toggle {
+    display: inline-flex;
+  }
+
+  .js .nav-right {
+    position: absolute;
+    top: 100%;
+    left: 0;
+    right: 0;
+    display: none;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 0;
+    padding: 0 max(var(--nav-pad), env(safe-area-inset-right)) 4px
+      max(var(--nav-pad), env(safe-area-inset-left));
+    border-bottom: 1px solid var(--line);
+    background: var(--bg);
+  }
+
+  .js .nav.is-open .nav-right {
+    display: flex;
+  }
+
+  .js .nav-links {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .js .nav-links a {
+    padding: 14px 0;
+    font-size: 15px;
+    background-image: var(--dotted-x);
+    background-position: 0 100%;
+    background-size: 100% 1px;
+    background-repeat: no-repeat;
+  }
+
+  .js .nav-right .theme-toggle {
+    width: 100%;
+    margin: 0;
+    padding: 14px 0;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  .js .nav-right .theme-toggle::before {
+    content: "theme";
+    margin-right: auto;
+    color: var(--muted);
+    font-family: var(--font-mono);
+    font-size: 12px;
+    font-weight: 600;
+  }
 }
 
 .theme-toggle {
@@ -599,7 +742,7 @@ h3 {
 }
 
 .section {
-  margin-top: 104px;
+  margin-top: 72px;
 }
 
 .eyebrow {
@@ -1382,7 +1525,8 @@ h3 {
 }
 
 /* Figures: inline SVG drawn in the site's ink and coral. Each figure sets --fig-w to its drawing
-   width, so every figure's lettering comes out the same size. They scroll sideways on phones. */
+   width, so every figure's lettering comes out the same size. A figure never shrinks below 90% of
+   its drawing width, so its lettering stays legible; on phones it scrolls sideways instead. */
 .fig {
   --mk-hi: #d35f68;
   --mk-neutral: #2b2825;
@@ -1406,10 +1550,18 @@ html[data-theme="dark"] .fig {
   overflow-x: auto;
 }
 
+/* On phones the scroll area runs to the screen edges, so a cut-off figure reads as scrollable. */
+@media (max-width: 759.98px) {
+  .fig-scroll {
+    margin-inline: calc(-1 * var(--gutter));
+    padding-inline: var(--gutter);
+  }
+}
+
 .fig svg {
   display: block;
   width: 100%;
-  min-width: 560px;
+  min-width: calc(var(--fig-w, 720) * 0.9px);
   height: auto;
   color: var(--fg);
   font-family: var(--font-mono);
@@ -1896,6 +2048,17 @@ form .button {
   color: var(--accent-text);
 }
 
+@media (pointer: coarse) {
+  .footer-links a {
+    display: inline-block;
+    padding: 10px 0;
+  }
+
+  .footer-links {
+    row-gap: 0;
+  }
+}
+
 @media (min-width: 720px) {
   .brand-text {
     font-size: 18px;
@@ -1911,6 +2074,10 @@ form .button {
 
   .halftone {
     height: 72px;
+  }
+
+  .section {
+    margin-top: 104px;
   }
 
   .role,
@@ -2087,7 +2254,7 @@ form .button {
   }
 }
 
-@media (min-width: 860px) {
+@media (min-width: 760px) {
   .nav-links {
     display: flex;
   }
@@ -2108,6 +2275,7 @@ form .button {
 
   :root {
     --gutter: 12px;
+    --nav-pad: 12px;
   }
 }
 
@@ -2143,7 +2311,10 @@ form .button {
   .channel-value,
   .rec-full summary,
   .post-title-text,
-  .post-row > .icon {
+  .post-row > .icon,
+  .menu-icon,
+  .menu-icon::before,
+  .menu-icon::after {
     transition: none;
   }
 }
