@@ -5,144 +5,84 @@ For setup, see [README.md](./README.md).
 
 ## What this is
 
-Christopher Meyer's personal developer portfolio. `/` targets recruiters for a
-**Summer 2027** software engineering internship and is open to freelance work; `/freelance` targets
-small-business owners seeking websites and custom software. Pricing stays off the
-homepage.
+Christopher Meyer's personal developer portfolio and blog. The home page targets
+recruiters for a software engineering internship and people looking for freelance
+software work. `/blog/` holds write-ups of things he has built.
 
-The site is hand-written static HTML, plain CSS and JavaScript, served as-is from
-`site/`. htmx 2.0.11 and head-support 2.0.5 enhance real links into page swaps.
-There is no framework, package manifest, compilation or build step. Cloudflare
-Pages is the hosting target; deployment/cutover belongs entirely to the owner.
+The site is hand-written static HTML with one stylesheet (`site/styles.css`) and
+one script (`site/main.js`), served as-is from `site/`. There is no framework,
+package manifest, compilation or build step. Do not add one.
 
 ## Docs map
 
 | Doc | What it covers |
 | --- | --- |
-| [README.md](./README.md) | Local setup, editing and verification |
-| [docs/PRD.md](./docs/PRD.md) | Audiences, sections, behavior and content constraints |
-| [docs/ARCHITECTURE.md](./docs/ARCHITECTURE.md) | Structure, shared markup, htmx gotchas, decisions, verification gaps and owner deployment checklist |
-
+| [README.md](./README.md) | Local setup, files, verification, hosting |
+| [docs/PRD.md](./docs/PRD.md) | Audiences, pages, behavior and content rules |
+| [docs/ARCHITECTURE.md](./docs/ARCHITECTURE.md) | Structure, decisions and their reasons, verification status |
 
 ## Local commands
 
 ```bash
 npx wrangler pages dev site --port 8788 --ip 127.0.0.1 --compatibility-date=2026-06-01
-# http://127.0.0.1:8788/ and /freelance
-
 git diff --check
-git diff --cached --check
 ```
 
-Check for an existing local server before starting another. The compatibility date
-avoids an installed Wrangler/runtime mismatch. Restart if `_headers` is created
-after startup. Use HTTP, not `file://`; use Wrangler for Pages route/header checks.
-
-**There are no `npm run lint` / `npm run build` commands. Do not restore a package
-manifest or install the removed framework to satisfy stale instructions.**
+Check for an existing local server before starting another. Use HTTP, not
+`file://`; blog pages and the 404 use root-absolute paths.
 
 ## Editing conventions
 
-- Copy lives directly in `site/index.html` and `site/freelance.html`; no content
-  modules or generators. Preserve wording unless the requested change alters it.
-- Keep `/freelance` backed by **`freelance.html`**, not `freelance/index.html`.
-  Pages' directory routing would change the canonical URL to `/freelance/`.
-- Use root-absolute asset paths so the 404 works at arbitrary depths. Preserve
-  existing public URLs, especially the resume, portrait, OG images and favicons.
-- Repeated HTML uses matching `<!-- shared:NAME -->` markers. `index.html` is the
-  source; keep each matching block byte-identical in every page that contains it.
-  The [block map](./docs/ARCHITECTURE.md#shared-markup) lists all seven names.
-  Page-specific metadata belongs inside `page:meta`, not `shared:head`.
-- CSS link order is `base.css`, `layout.css`, `components.css`, `sections.css`,
-  `utilities.css`. The layer order declaration must remain first in `base.css`.
-  Use semantic custom properties and BEM-style component classes, not utility soup.
-- Preserve the approved **warm-dark, terminal-soul** identity: warm charcoal, amber,
-  subtle grain; Newsreader display, IBM Plex Sans body, IBM Plex Mono labels. No
-  pure-black/cool-grey redesign or literal navigable terminal UI.
-- Every motion feature must respect `prefers-reduced-motion`, including page
-  transitions. CSS motion uses a **media query**, not a motion feature inside
-  `@supports`. Keep the no-JS/script-failure visibility fallbacks.
-- JavaScript is ES modules. Features expose idempotent `init(root)` called from
-  `htmx.onLoad`. Include `root` itself when selecting nodes (`dom.js`'s `select`).
-  Bind with `WeakSet` guards, not persistent `data-` flags: history snapshots keep
-  attributes but lose event listeners. Reset transient UI before history saves.
-- Keep identical script tags in the shared head. Don't remove the `hx-boost="false"`
-  opt-outs on forms and resume links. Review `boost.js` before changing navigation.
-- Only fonts and versioned vendor files are immutable-cached. Never overwrite an
-  existing font URL; use a new filename. Don't long-cache unversioned HTML/CSS/JS,
-  images or the resume.
-- Add new public content routes to `site/sitemap.xml` and supply page metadata.
-  Canonical host: `https://www.christophermeyer.dev`.
+- Copy lives directly in the HTML pages. Preserve the owner's wording unless the
+  requested change alters it.
+- The `<head>` theme script, header, footer and icon sprite are repeated by hand in
+  every page (`index.html`, `blog/index.html`, each post, `404.html`). A change to
+  one of them goes in every page.
+- Blog pages and `404.html` use root-absolute paths (`/styles.css`, `/main.js`) so
+  they work at any depth. Keep the 404 that way.
+- `main.js` is one plain script shared by every page, with no modules. It must keep
+  working on pages that lack the hero, the contact form or the halftone band:
+  check that an element exists before using it.
+- Visual identity: warm paper, black ink, one coral accent, square corners, flat
+  fills, dotted rules; IBM Plex Sans and IBM Plex Mono. Light and dark themes both
+  ship; check both.
+- Every animation must respect `prefers-reduced-motion`, and content must stay
+  visible without JavaScript.
+- Blog figures are inline SVG styled by the `.fig` classes in `styles.css`. They
+  take their colors from the theme; do not hard-code colors in a figure.
+- Existing public URLs stay working. When a page or file moves, add a line to
+  `site/_redirects`.
+- Add new pages to `site/sitemap.xml`. Canonical host: `https://www.christophermeyer.dev`.
 
-## Content and integration gotchas
+## Content rules
 
-- Internship availability is a **Summer 2027** software engineering internship,
-  plus freelance software development. Not Fall, Winter, or Spring. The About
-  graduation sentence says **graduating in December 2027**. The timeline uses one
-  entry per year, 2022–2026; the freelance practice's `2025 – Present` wording
-  lives compactly within 2025.
-- The **314 Google Voice number is intentional**. Do not substitute the personal
-  number in the resume, or edit the resume PDF to reconcile dates.
-- Procks can be named on both pages with the existing high-level stack. No client
-  name, screenshots, store links, review, case study, Firebase project IDs or
-  internal tooling details before launch and approval.
-- PlaySkillSphere appears in the 2025 timeline entry and the freelance
-  personal-project section, with GitHub links; its homepage card was replaced by
-  Procks. Its dead live-site links were removed by owner decision; do not re-add them.
-- Experience (`#experience`) has dedicated Zipper and freelance role cards before
-  Recommendations. My Journey (`#journey`) is the annual timeline that follows;
-  keep both separate from education/resume. Future timeline illustrations belong
-  in the desktop aside; they are not implemented.
-- Footer year uses **`data-current-year`**; `data-year` belongs to timeline entries.
-  A generic year selector previously wiped timeline content.
-- The public Web3Forms key is inlined in both forms; there is no runtime env
-  requirement. Do not copy it into docs or expose other `.env.local` values.
-- One real email test was approved and attempted, but failed to verify delivery.
-  Mock tests pass; upstream diagnostics do not prove the key is wrong. Start with
-  non-submitting checks; do not repeat deliveries, bypass challenges, add a proxy
-  or change vendors just to satisfy automation. Hand back an owner-assisted normal
-  browser/recipient check. See the [verification record](./docs/ARCHITECTURE.md#verification-status).
-- No analytics snippet is needed in source. The owner enables Cloudflare Web
-  Analytics at deployment and checks page views across boosted navigation.
+- The Procks post and project card say "my client"; never name the client. No
+  dollar figures, cost numbers or user counts, and no Firebase project IDs.
+- The resume PDF is built elsewhere. Replace the file; do not edit it here.
+- The Web3Forms access key in the contact form is public by design. Never put
+  private credentials anywhere under `site/`.
 
 ## Verification expectations
 
-Before finishing, run whitespace checks and the relevant static-site checks in
-[README.md](./README.md#verify-changes). There is no committed test suite.
-
-**Actively inspect browser screenshots at phone and desktop widths.** Check
-whitespace, wrapping, orphaned brackets, stretched buttons and unbalanced columns,
-not only console errors and horizontal overflow. Preserve the content-height hero
-and label-width mobile CTAs; don't reintroduce a viewport-height/bottom-aligned
-hero or full-width mobile doors. Include 768px in broader layout reviews.
-
-Exercise boosted navigation, anchors, history, merged head/focus, resume opt-outs,
-mobile menu, deep-path 404, reduced motion and no-JS behavior when relevant. Mock
-contact requests; distinguish mocked success from real email delivery. Report
-blocked browser engines or external services honestly. Deployment-only checks
-remain owner tasks, never agent execution tasks.
+Before finishing, run the checks in [README.md](./README.md#verify-changes).
+**Actively look at screenshots** at phone and desktop widths in both themes, not
+only at console errors. Mock the contact request; say plainly when a result was
+mocked. Real email delivery has not been confirmed: see the
+[verification status](./docs/ARCHITECTURE.md#verification-status).
 
 ## Workflow and safety
 
-- Inspect status and staged/unstaged changes before editing. Preserve existing
-  work, including untracked implementation files. Never reset/clean it away.
-- Match the surrounding concise code style; comments only where useful.
+- Inspect `git status` before editing and preserve existing work. Never reset or
+  clean it away.
 - Do not commit or push unless asked. If asked while on `main`, branch first.
-- **Never deploy**, including previews. No `wrangler deploy` or
-  `wrangler pages deploy`, cloud project creation/configuration, or DNS changes.
-- Put new scratch scripts, dependencies and screenshots in gitignored `.pi/tmp/`;
-  clean up your scratch files when done. Never put test files in the served site.
+- **A push to `main` deploys to production.** Push or merge to `main` only when the
+  owner asks for that in the current conversation. No `wrangler pages deploy`,
+  Cloudflare project configuration or DNS changes.
+- Keep scratch scripts and screenshots out of `site/`; everything in it is public.
 
 ## Documentation rules
 
-A task is done only when the code works, verification passes (or blockers are
-explicitly handed back), and permanent docs accurately describe the built result.
-Built features carry no planned markers or obsolete current/planned comparisons.
-
-Docs are the primary way humans understand the project. Update them with the code:
-`PRD.md` describes behavior; `ARCHITECTURE.md` describes structure and records
-**decisions and their reasons**. Prefer editing existing docs over duplication or
-new ADR files. Add genuinely needed new docs to this map. Fix stale docs when found.
-Fold lasting context out of temporary change plans/handoffs, then delete those
-files and their references; remove their directory only when empty. Deployment is
-not a prerequisite for that cleanup.
+A task is done when the code works, verification passes (or blockers are handed
+back plainly), and these docs describe the built result. `PRD.md` describes
+behavior; `ARCHITECTURE.md` describes structure and records decisions with their
+reasons. Fix stale docs when you find them.
