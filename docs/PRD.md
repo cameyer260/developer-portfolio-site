@@ -47,14 +47,23 @@ The project and experience wording matches the current resume.
 ### `/blog/` and posts
 
 The index lists posts newest first, each with a number, title, optional one-line
-description and date. A post page has a title, date, the text at a readable
-measure, and inline figures. On wide screens a table of contents stays beside the
-text. On phones a figure keeps its lettering legible and scrolls sideways instead
-of shrinking.
+description and date. A post page has a title, a "Last updated" date, the text at
+a readable measure, and inline figures. On wide screens a table of contents stays
+beside the text. On phones a figure keeps its lettering legible and scrolls
+sideways instead of shrinking. Every post ends with "Have thoughts? Reach out."
+and a Contact button to the home page's contact section, then a link back to all
+posts.
 
 ### 404
 
 Any unknown address returns a real 404 page with links home and to the blog.
+
+## Link previews
+
+A link to the home page, the blog or a post, shared on LinkedIn, X, Facebook,
+Instagram or in a messenger, shows a card in the site's dark theme with the hero
+photo: the home card with the name and availability; the blog and each post with
+their title.
 
 ## Contact form
 

@@ -67,6 +67,18 @@ follow the theme. Each figure sets `--fig-w` to its drawing width. A figure neve
 renders narrower than 90% of that width, so its lettering stays legible; on
 phones it scrolls sideways in a strip that runs to the screen edges.
 
+## Link-preview cards
+
+The cards in `site/images/og/` are screenshots of `tools/og-card.html`, a
+standalone page that draws the header prompt with the pixel eyes, the hero
+photo and a frozen halftone band, in the site's dark-theme colors and fonts.
+Query parameters choose the home card or a page card (path, title, optional
+lede). Cards carry no date, so updating a post does not need a new card. The
+template sits outside `site/` so it is never served, and making a card is a
+manual Chromium screenshot (see the README), not a build step. PNG keeps the
+lettering sharp; each card stays at about 250 KB or less, because some
+messengers skip larger preview images.
+
 ## Contact form
 
 The form posts to Web3Forms (`https://api.web3forms.com/submit`). `main.js`
@@ -81,11 +93,21 @@ The hidden `access_key` is Web3Forms' public key, safe to ship in HTML. The hidd
 
 - `_headers` sets `X-Content-Type-Options`, `Referrer-Policy`, `X-Frame-Options:
   DENY` and a `Permissions-Policy`. Nothing is content-hashed, so nothing gets a
-  long cache lifetime; Pages' default revalidation applies.
+  long cache lifetime; Pages' default revalidation applies
+  (`max-age=0, must-revalidate` with an ETag). Browsers keep every file but ask
+  on each visit whether it changed, and an unchanged file costs an empty 304.
+- That revalidation holds on `christophermeyer.dev` only because the Cloudflare
+  zone's **Browser Cache TTL** is set to **Respect Existing Headers** (since
+  2026-12-06). Any other value overrides Pages for CSS, JS, images, the PDF and
+  `robots.txt` (not HTML): at the previous 4 hours, returning visitors got new
+  HTML with old CSS and JS for up to 4 hours after a deploy. `pages.dev`
+  addresses are not affected by the zone setting.
 - `_redirects` keeps the previous site's addresses working.
 - `robots.txt` allows everything and points to `sitemap.xml`, which lists the home
   page and each blog page on `https://www.christophermeyer.dev`.
-- There is no Content-Security-Policy, canonical link or Open Graph metadata yet.
+- Each shareable page (home, blog index, each post) has a canonical link to its
+  `www` address and Open Graph and X card tags. Each points at a 1200×630 PNG in
+  `images/og/`. The 404 has none. There is no Content-Security-Policy yet.
 
 ## Verification status
 
@@ -116,10 +138,19 @@ Not verified:
   step. The cost is remembering to edit every page.
 - **A menu panel below 760px:** the name, eyes, four links and theme switch don't
   fit on one row on a phone, and the links have to stay reachable there.
+- **One preview card per page, not one for the whole site:** a shared post
+  should show its own title.
+- **Dark cards with the photo on every card:** the owner's choice. A face and the
+  coral offset read at feed size; the large dot-matrix eyes were dropped from the
+  cards because a second pair crowded the photo, and the small header eyes stay.
 - **Web3Forms:** a contact form with no server to run. The key is public, so no
   secret has to be managed.
 - **Old URLs redirect instead of 404:** the resume address and `/freelance` were
   shared publicly before this version of the site.
 - **`/freelance` redirects with 302, not 301:** a freelance page may come back.
+- **Revalidate instead of content hashing:** hashed file names would need a
+  build step to rename files and rewrite every page. For one small stylesheet and
+  one small script, a 304 per file on repeat visits costs little, and every
+  deploy shows at once.
 - **Deploy by push:** Pages builds from GitHub, so the repository is the record of
   what is live.
