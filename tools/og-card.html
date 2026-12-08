@@ -3,9 +3,11 @@
   Template for the 1200×630 link-preview images in site/images/og/. Not served: it lives outside
   site/. Open it at exactly 1200×630 with query parameters and screenshot it; see the README.
 
-  ?kind=home                                   the home page card, with the photo
-  ?path=~/blog&title=Blog&lede=...             a page card
-  ?path=~/blog/procks&title=...&meta=002|Dec 6, 2026   a post card (meta: chip|date)
+  Dark theme, with the hero photo on the right of every card.
+
+  ?kind=home                         the home page card
+  ?path=~/blog&title=Blog&lede=...   the blog index
+  ?path=~/blog/procks&title=...      a post
 -->
 <html lang="en">
   <head>
@@ -18,13 +20,14 @@
     />
     <style>
       :root {
-        --bg: #f8f6f4;
-        --fg: #000;
-        --muted: #545454;
-        --rule: rgb(0 0 0 / 0.3);
-        --chip: rgb(0 0 0 / 0.08);
+        /* The site's dark theme (html[data-theme="dark"] in styles.css). */
+        --bg: #141210;
+        --fg: #f3efea;
+        --muted: #a8a19a;
+        --line: #e6e0d9;
+        --rule: rgb(243 239 234 / 0.26);
         --accent: #e57981;
-        --accent-soft: #f8bcc1;
+        --accent-soft: rgb(229 121 129 / 0.3);
         --dotted-x: repeating-linear-gradient(to right, var(--rule) 0 2px, transparent 2px 5px);
       }
 
@@ -111,10 +114,6 @@
         font-size: 22px;
       }
 
-      .chip.quiet {
-        background: var(--chip);
-      }
-
       .eyebrow {
         margin: 0 0 14px;
         color: var(--muted);
@@ -145,19 +144,11 @@
         line-height: 1.5;
       }
 
-      .meta {
-        display: flex;
-        align-items: center;
-        gap: 18px;
-        color: var(--muted);
-        font-size: 22px;
-      }
-
       .photo {
         width: 360px;
         height: 380px;
         margin: 0 12px 12px 0;
-        border: 1px solid var(--fg);
+        border: 1px solid var(--line);
         box-shadow: 12px 12px 0 var(--accent);
         object-fit: cover;
         object-position: 55% 50%;
@@ -172,7 +163,7 @@
       }
 
       .band canvas,
-      .eyes canvas {
+      .main canvas {
         display: block;
       }
     </style>
@@ -251,30 +242,16 @@
           return g;
         }
 
-        // Header eyes: solid pixels, as in the site header.
+        // Header eyes: solid pixels, as in the site header in the dark theme.
         function pixelEyes(canvas, px) {
           var g = sized(canvas, COLS * px, ROWS * px);
-          var colors = { O: "#1a1214", R: "#efc2c6", W: "#fffaf8", D: "#983453", B: "#e57981", P: "#1d0b10", H: "#ffffff" };
+          var colors = { O: "#0c0a09", R: "#efc2c6", W: "#fffaf8", D: "#983453", B: "#e57981", P: "#1d0b10", H: "#ffffff" };
           for (var y = 0; y < ROWS; y++) {
             for (var x = 0; x < COLS; x++) {
               var c = colors[cell(x, y)];
               if (!c) continue;
               g.fillStyle = c;
               g.fillRect(x * px, y * px, px, px);
-            }
-          }
-        }
-
-        // Hero eyes: a dot-matrix display, unlit cells as faint dots.
-        function dotEyes(canvas, pitch) {
-          var g = sized(canvas, COLS * pitch, ROWS * pitch);
-          var colors = { ".": "rgba(0, 0, 0, 0.06)", O: "#d35f68", R: "#f2b3b8", W: "#f3e1df", D: "#b8475a", B: "#e57981", P: "#6b1d38", H: "#fdf4f2" };
-          for (var y = 0; y < ROWS; y++) {
-            for (var x = 0; x < COLS; x++) {
-              g.fillStyle = colors[cell(x, y)] || colors["."];
-              g.beginPath();
-              g.arc(x * pitch + pitch / 2, y * pitch + pitch / 2, pitch * 0.36, 0, Math.PI * 2);
-              g.fill();
             }
           }
         }
@@ -320,7 +297,7 @@
           var cols = Math.ceil(w / PITCH);
           var rows = Math.floor(h / PITCH);
           var drift = 3.2;
-          g.fillStyle = "rgba(0, 0, 0, 0.5)";
+          g.fillStyle = "rgba(243, 239, 234, 0.4)";
           g.beginPath();
           for (var y = 0; y < rows; y++) {
             var fade = Math.sin((Math.PI * (y + 0.5)) / rows);
@@ -338,13 +315,13 @@
         }
 
         var main = document.getElementById("main");
+        var photo = '<img class="photo" src="../site/images/christopher-meyer.webp" alt="" />';
         if (q.get("kind") === "home") {
           main.innerHTML =
             '<div><span class="chip">full stack engineer</span><h1>Christopher Meyer</h1>' +
             '<p class="lede">Open to Summer or Fall 2027 SWE internships and freelance software work.</p></div>' +
-            '<img class="photo" src="../site/images/christopher-meyer.webp" alt="" />';
+            photo;
         } else {
-          var meta = (q.get("meta") || "").split("|").filter(Boolean);
           var title = q.get("title") || "";
           main.className += " post";
           main.innerHTML =
@@ -352,14 +329,11 @@
             (q.get("path") ? '<p class="eyebrow">' + esc(q.get("path")) + "</p>" : "") +
             "<h1>" + esc(title) + "</h1>" +
             (q.get("lede") ? '<p class="lede">' + esc(q.get("lede")) + "</p>" : "") +
-            (meta.length
-              ? '<p class="meta"><span class="chip quiet">' + esc(meta[0]) + "</span>" + (meta[1] ? "<span>" + esc(meta[1]) + "</span>" : "") + "</p>"
-              : "") +
-            '</div><div class="eyes"><canvas id="dots"></canvas></div>';
-          // Long titles step down so they stay within four lines.
-          if (title.length > 90) main.style.setProperty("--title-size", "52px");
+            "</div>" +
+            photo;
+          // Long titles step down so they stay within the card.
+          if (title.length > 90) main.style.setProperty("--title-size", "48px");
           else if (title.length < 30) main.style.setProperty("--title-size", "92px");
-          dotEyes(document.getElementById("dots"), 7);
         }
         pixelEyes(document.getElementById("pixel"), 1.4);
         halftone(document.getElementById("halftone"), 1200, 84);

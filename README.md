@@ -47,17 +47,22 @@ to `site/sitemap.xml`, and give the post its own link-preview card (below).
 
 Each shareable page has a canonical link and Open Graph and X card tags in its
 `<head>`, pointing at its card in `site/images/og/`. In a copied post, change the
-URL, title, description, date and image in those tags. Make the card with any
+URL, title, description, dates and image in those tags. Make the card with any
 Chrome or Chromium, from the repository root:
 
 ```bash
 chromium --headless --hide-scrollbars --force-device-scale-factor=1 \
   --window-size=1200,630 --virtual-time-budget=10000 \
   --screenshot=site/images/og/<slug>.png \
-  "file://$PWD/tools/og-card.html?path=~/blog/<slug>&title=<Post title>&meta=003|Jan 4, 2027"
+  "file://$PWD/tools/og-card.html?path=~/blog/<slug>&title=<Post title>"
 ```
 
 Write `&` or `#` in a title as `%26` or `%23`. `?kind=home` makes the home card.
+Cards carry no date, so only a new title needs a new card.
+
+When you change a post enough to matter, set its "Last updated" date: the
+`<time>` under the title, `article:modified_time`, and the date in its
+`site/blog/index.html` row.
 After a deploy, LinkedIn keeps an old preview for about a week; paste the URL into
 LinkedIn's Post Inspector to refresh it.
 

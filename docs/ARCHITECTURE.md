@@ -70,13 +70,14 @@ phones it scrolls sideways in a strip that runs to the screen edges.
 ## Link-preview cards
 
 The cards in `site/images/og/` are screenshots of `tools/og-card.html`, a
-standalone page that draws the header prompt, the dot-matrix eyes and a frozen
-halftone band with the site's colors and fonts. Query parameters choose the
-home card (with the photo) or a page card (path, title, lede, number and date).
-It sits outside `site/` so it is never served, and making a card is a manual
-Chromium screenshot (see the README), not a build step. PNG keeps the lettering
-sharp; each card stays under about 250 KB, below the size some messengers
-refuse to preview.
+standalone page that draws the header prompt with the pixel eyes, the hero
+photo and a frozen halftone band, in the site's dark-theme colors and fonts.
+Query parameters choose the home card or a page card (path, title, optional
+lede). Cards carry no date, so updating a post does not need a new card. The
+template sits outside `site/` so it is never served, and making a card is a
+manual Chromium screenshot (see the README), not a build step. PNG keeps the
+lettering sharp; each card stays at about 250 KB or less, because some
+messengers skip larger preview images.
 
 ## Contact form
 
@@ -138,7 +139,10 @@ Not verified:
 - **A menu panel below 760px:** the name, eyes, four links and theme switch don't
   fit on one row on a phone, and the links have to stay reachable there.
 - **One preview card per page, not one for the whole site:** a shared post
-  should show its own title; the home card carries the photo.
+  should show its own title.
+- **Dark cards with the photo on every card:** the owner's choice. A face and the
+  coral offset read at feed size; the large dot-matrix eyes were dropped from the
+  cards because a second pair crowded the photo, and the small header eyes stay.
 - **Web3Forms:** a contact form with no server to run. The key is public, so no
   secret has to be managed.
 - **Old URLs redirect instead of 404:** the resume address and `/freelance` were
