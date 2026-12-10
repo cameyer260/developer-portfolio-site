@@ -36,12 +36,27 @@ site/                          # served as-is; nothing outside it is served
   Christopher_Meyer_resume.pdf
   _headers, _redirects         # Pages security headers and old-URL redirects
   robots.txt, sitemap.xml
+  llms.txt, llms-full.txt      # Markdown summary and full text for AI agents
 tools/og-card.html             # template the preview cards are made from (not served)
 ```
 
 Copy lives directly in the HTML. To add a blog post: copy an existing folder
 under `site/blog/`, add a row at the top of `site/blog/index.html`, add the URL
-to `site/sitemap.xml`, and give the post its own link-preview card (below).
+to `site/sitemap.xml`, give the post its own link-preview card (below), and
+update the machine-readable copies (below).
+
+### Machine-readable copies
+
+`site/llms.txt` (summary) and `site/llms-full.txt` (full portfolio, the Kerry
+Ritter recommendation and the Procks write-up) are Markdown files kept up to date
+by hand; nothing generates them. When the copy they repeat changes, change them
+too. They follow the same [content rules](./AGENTS.md#content-rules) as the
+pages. List a new post under `## Pages` in `llms.txt`.
+
+The home page and each post also carry a JSON-LD block in `<head>`. In a copied
+post, change its type, headline, description, URL, image and dates, and keep the
+`llms.txt` alternate link. When you change a post's "Last updated" date, change
+`dateModified` as well.
 
 ### Link-preview cards
 
@@ -84,7 +99,21 @@ There is no test suite. Against the local Wrangler server:
   curl -I http://127.0.0.1:8788/freelance                      # 302 to /
   curl -I http://127.0.0.1:8788/christopher-meyer-resume.pdf   # 301 to the current PDF
   curl -I http://127.0.0.1:8788/a/b/c/missing                  # 404
+  curl -I http://127.0.0.1:8788/llms.txt
+  curl -I http://127.0.0.1:8788/llms-full.txt
   git diff --check
+  ```
+
+- After editing JSON-LD, check that every block parses:
+
+  ```bash
+  python3 - <<'PY'
+  import glob, json, re
+  for f in glob.glob("site/**/*.html", recursive=True):
+      for block in re.findall(r'<script type="application/ld\+json">(.*?)</script>', open(f).read(), re.S):
+          json.loads(block)
+          print("ok", f)
+  PY
   ```
 
 - Test the contact form with the network call mocked. **Do not send real test

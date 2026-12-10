@@ -1,0 +1,42 @@
+# Christopher Meyer
+
+> Full stack engineer and computer science student at Southern Illinois University Edwardsville (SIUE). Open to Summer or Fall 2027 SWE internships, as well as freelance software development work.
+
+**Education:** B.S. Computer Science, Minor in Mathematics, SIUE (Aug 2024 – December 2027). GPA 3.57 / 4.0.
+
+**Experience:**
+
+- Software Engineer Intern at Zipper (Mar 2026 – Aug 2026, remote): shipped 50+ features and bug fixes on a full-stack TypeScript studio management platform for boutique fitness studios (CRM, Stripe payments, scheduling, staff management), and extended an agentic AI pipeline that drafts code changes.
+- Freelance Software Engineer (2025 – present, remote): manages client engagements end-to-end, from business requirements to delivered software.
+
+**Recommendation:** Kerry Ritter, co-founder of Zipper, managed Christopher directly. In summary, Ritter was surprised by the depth of Christopher's knowledge for their experience level, saw them work autonomously and produce well-validated work, and wrote: "Chris is a rare find and I can’t recommend him enough."
+
+**Projects:**
+
+- Procks (Aug 2026 – present): location-based social app for iOS and Android, live on the App Store and Google Play. Sole developer for a client: took over a half-finished app, rebuilt the backend on Firebase, built server-side proximity matching that never shares coordinates, and cut location uploads by an estimated 87% per device. Flutter, Firebase, Node, Firestore, Swift, Kotlin.
+- StafferAI (Mar 2026): multi-tenant RAG platform that lets teams query internal documents with cited AI answers. Next.js, OpenAI, Supabase, pgvector, Stripe. [Live site](https://stafferai.app), [code](https://github.com/cameyer260/stafferai-public).
+- Site Builder (Jun 2026): autonomous agent CLI that turns a prospective client's URL, documents or notes into a deployed prototype website in under 20 minutes. TypeScript, Bun, Claude, Astro, Cloudflare Pages, Playwright. [Code](https://github.com/cameyer260/site-builder).
+
+**Core skills:**
+
+- Languages: TypeScript, Python, Dart, Java, C++, Rust, PHP, SQL, HTML/CSS
+- Frameworks and tech: React / Next.js, Node, Express, NestJS, Flutter, Firebase, Supabase, Stripe, MongoDB
+- Tools: Git, GitHub, Docker, Cloudflare, AWS, SSH, Unix
+
+## Pages
+
+- [Portfolio](https://www.christophermeyer.dev/): about, projects, experience, toolbox and contact form
+- [Resume (PDF)](https://www.christophermeyer.dev/Christopher_Meyer_resume.pdf): current resume
+- [Blog](https://www.christophermeyer.dev/blog/): write-ups on what Christopher builds
+- [Procks write-up](https://www.christophermeyer.dev/blog/procks/): system design, privacy, efficiency and testing of the Procks app
+- [Hello world](https://www.christophermeyer.dev/blog/hello-world/): the first blog post
+
+## Contact
+
+- [GitHub](https://github.com/cameyer260): cameyer260
+- [LinkedIn](https://www.linkedin.com/in/cameyer06/): in/cameyer06
+- [X](https://x.com/christopherm837): @christopherm837
+
+## Optional
+
+- [Full text](https://www.christophermeyer.dev/llms-full.txt): the whole portfolio, the full recommendation and the full Procks write-up as Markdown
