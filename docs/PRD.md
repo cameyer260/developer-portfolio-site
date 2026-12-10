@@ -65,6 +65,19 @@ Instagram or in a messenger, shows a card in the site's dark theme with the hero
 photo: the home card with the name and availability; the blog and each post with
 their title.
 
+## For search engines and AI agents
+
+- `/llms.txt` is a short Markdown summary of who Christopher is, with links to
+  the main pages and profiles. `/llms-full.txt` is the full text of the
+  portfolio, the full recommendation and the Procks write-up. The home page, the
+  blog and each post point to the summary from their `<head>`.
+- The home page describes the person and the site, and each post describes
+  itself, in structured data that search engines can read.
+- `robots.txt` states that the content may be used for search, as input to AI
+  answers and for AI training.
+
+None of this changes what visitors see.
+
 ## Contact form
 
 Name (optional), email and message (both required). Errors show under the field.

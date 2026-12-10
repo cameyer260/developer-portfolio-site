@@ -1,0 +1,198 @@
+# Christopher Meyer
+
+> Full stack engineer and computer science student at SIUE. Open to Summer or Fall 2027 SWE internships, as well as freelance software development work.
+
+Full text of the portfolio at https://www.christophermeyer.dev/ and of the Procks write-up. A shorter summary is at https://www.christophermeyer.dev/llms.txt.
+
+## About
+
+Hello everyone! I am a computer science student at SIUE, graduating in December 2027. I am a full stack engineer. I am currently working on [Procks](https://procks.com), a social networking mobile app on iOS and Android, for a paid client. I also spent the past summer working at [Zipper](https://www.joinzipper.com/), where I was a software engineering intern and delivered over 50 tickets to production. I am freelancing for local businesses and clients and looking for an internship for the summer.
+
+## Education
+
+- School: Southern Illinois University Edwardsville
+- Degree: B.S. Computer Science, Minor in Mathematics
+- Dates: Aug 2024 – December 2027
+- GPA: 3.57 / 4.0
+
+## Projects
+
+### Procks
+
+Location-based social app for iOS and Android. Aug 2026 – now.
+
+Client project · Live on the App Store and Google Play.
+
+Built with: Flutter, Firebase, Node, Firestore, Swift, Kotlin
+
+Links: [procks.com](https://procks.com), [Write-up](https://www.christophermeyer.dev/blog/procks/)
+
+Procks is a mobile app on iOS and Android that allows users to see and interact with others within 100 feet of them: they can post brief text posts that disappear after one hour, and request to message people nearby.
+
+- Took over a half-finished iOS and Android app for a paying client: rebuilt the backend on Firebase (72 Cloud Functions on Node, Firestore), reworked the Flutter frontend, and shipped it to both app stores with existing users migrated.
+- Built server-authoritative proximity matching: geohash-indexed geospatial queries find users within 100 feet, every request passes access checks, and other users only ever receive approximate distances, never coordinates.
+- Cut location uploads by an estimated 87% per device (about 6,000 to 750 a day) with native Swift and Kotlin motion detection (Core Motion, Activity Recognition) that adapts upload frequency to what the user is doing.
+
+### StafferAI
+
+Multi-tenant AI knowledge platform. Mar 2026.
+
+Built with: Next.js, OpenAI, Supabase, pgvector, Stripe
+
+Links: [Live site](https://stafferai.app), [Code](https://github.com/cameyer260/stafferai-public)
+
+- Engineered a production, multi-tenant RAG platform enabling teams to query internal documents with source-grounded AI responses and citations.
+- Built organization-scoped semantic retrieval with pgvector and OpenAI embeddings, enforcing strict tenant isolation via Supabase Auth, Postgres RLS, and role-based access control.
+- Implemented a document ingestion and indexing pipeline, plus Stripe subscriptions enforcing usage guardrails and per-tenant rate limiting.
+
+### Site Builder
+
+Autonomous agent CLI. Jun 2026.
+
+Built with: TypeScript, Bun, Claude, Astro, Cloudflare Pages, Playwright
+
+Links: [Code](https://github.com/cameyer260/site-builder)
+
+- Built a CLI tool that takes a prospective client’s URL, documents, or notes and returns a working, deployed prototype website in under 20 minutes, serving as a personal freelance outreach engine.
+- Orchestrated a six-stage autonomous agent pipeline (init → ingest → synthesize → generate → audit → deploy), pairing deterministic code with headless Claude for the AI-heavy stages.
+- Gated quality with axe-core accessibility and Lighthouse audits, then deployed generated Astro sites to Cloudflare Pages and returned a shareable link.
+
+## Experience
+
+### Software Engineer Intern, Zipper
+
+Mar 2026 – Aug 2026 · Remote
+
+- Shipped 50+ features and bug fixes across a studio management platform for boutique fitness studios, spanning a full-stack TypeScript codebase covering CRM, Stripe payments, scheduling, and staff management.
+- Owned delivery of agent-assisted changes from incomplete tickets to production: investigated the application and codebase, designed implementation approaches, directed and iterated on fixes for security, architecture, functionality, code quality, and UI/UX, and validated releases through CI/CD.
+- Extended an autonomous, agentic AI pipeline that drafts end-to-end code changes, advancing draft tickets to a runnable state and verifying them against live dev servers and the running web app.
+
+### Freelance Software Engineer, Self-employed
+
+2025 – Present · Remote
+
+- Sole developer of Procks, a client’s location-based social networking app on iOS and Android ([see Projects](https://www.christophermeyer.dev/#projects)), owning architecture, development, App Store and Google Play releases, and production operations.
+- Manage client engagements end-to-end, translating business requirements into scoped, delivered software.
+- Built Site Builder, an autonomous agent CLI (TypeScript, Bun, Claude, Astro, Cloudflare Pages) that turns a prospective client’s URL into a deployed prototype website for outreach: [github.com/cameyer260/site-builder](https://github.com/cameyer260/site-builder)
+
+## Recommendation from Kerry Ritter
+
+Kerry Ritter, Co-founder, Zipper · managed Christopher directly · Aug 7, 2026 · [View on LinkedIn](https://www.linkedin.com/in/cameyer06/)
+
+> Chris and I met after I saw his post in a local social group, advertising his freelance efforts and already showing his drive and eagerness to apply his craft. I scoped out his website and resume and saw that he was a university CS student and was leverage AI tools to make him more productive. So, obviously, the question was, “does Chris know what he’s doing, or just sending AI code out the door to pad his resume and GitHub?”
+>
+> I was really surprised with Chris’s in-depth knowledge for his age and years of experience. We talked about his approaches to AI system context engineering and integrations, how he prefers to deploy his apps and databases, and what frameworks/libraries he enjoys and why. He quickly stood out across all other candidates I had met with over the previous months and years with his aptitude, intelligence, creativity, and drive.
+>
+> He worked with us for a few months and he hit all the qualities and behaviors you could ask for in a junior, often exceeding expectations:
+>
+> - He worked autonomously but asked for help when he needed it, showing what he tried already and what particular sticking points he had.
+> - He produced quality output, efficiently and well-validated.
+> - He offered creative new solutions to our platform and to our developer experience.
+> - He stayed on top of emerging technologies, offering his opinion and insights with clear understanding of the topic.
+>
+> Chris is a rare find and I can’t recommend him enough.
+
+## Toolbox
+
+- Languages: TypeScript, Python, Dart, Java, C++, Rust, PHP, SQL, HTML/CSS
+- Frameworks & tech: React / Next.js, Node, Express, NestJS, Flutter, Firebase, Supabase, Stripe, MongoDB
+- Tools: Git, GitHub, Docker, Cloudflare, AWS, SSH, Unix
+
+## Contact
+
+Hiring for Summer or Fall 2027, or need software built? Send a note or reach me directly.
+
+- Email: [cameyer06@gmail.com](mailto:cameyer06@gmail.com)
+- LinkedIn: [in/cameyer06](https://www.linkedin.com/in/cameyer06/)
+- GitHub: [cameyer260](https://github.com/cameyer260)
+- X: [@christopherm837](https://x.com/christopherm837)
+- Contact form: https://www.christophermeyer.dev/#contact
+- Resume (PDF): https://www.christophermeyer.dev/Christopher_Meyer_resume.pdf
+
+## Blog write-up: Procks: a mobile social networking application on iOS and Android for connecting with others near you
+
+Source: https://www.christophermeyer.dev/blog/procks/ · Last updated Dec 6, 2026
+
+### The project
+
+[Procks](https://procks.com) is a mobile app on iOS and Android that allows users to see and interact with others within 100 feet of them. Users can post a Prock, a brief text post that others within proximity to them can be notified of (if they have notifications enabled), read, and reply to. Procks are text only and disappear after one hour. Users can also see the profiles of those within 100 feet of them and can request to message them directly. The purpose of the app is to allow users to connect with others near them digitally. An example use case for the app could be that you are boarding a plane but don't like your seat and want to trade with someone. You could open the app, post a Prock, and others on the plane could see it or be notified of it and trade seats with you.
+
+My client came to me with the app half-finished. It did not yet work reliably on its core features and had not been receiving the development progress he'd been looking for, so he hired me to take over. I spent the first month planning the work out with him and moving all the IP over from the previous developer to my accounts, including the code, backend, app listings—everything. After receiving the different pieces one by one, I started to learn the system and how everything was built, and to fix the highest-priority items first, like security (removing old access and exposed keys, tightening up access rules). In the following couple of months, I drove the app to a polished MVP that hits all of its core promises and functionality, and shipped it to both app stores with its existing users moved over. I rebuilt the backend entirely and heavily improved and optimized the frontend while adding some functionality as well, like direct messaging, a panel for moderators with a full report system, and private places. For the tech stack, I kept Flutter so I could write code once and run it on both iOS and Android; Firebase for the backend, with Cloud Functions on Node, Firestore as the database, Cloud Storage for profile pictures, and Firebase Auth and Cloud Messaging for sign-in and push notifications; and I added smaller portions of Swift and Kotlin to handle background location and motion detection.
+
+> **Figure 1.** About three and a half months so far. The first four weeks were the handover: planning the work with my client, moving the code, the Firebase project, both app store listings and the company email over to my accounts, and locking it all down. Coral marks what reached production; 1.12 and 1.13 went to both stores.
+>
+> Diagram description: Timeline in three phases: the handover from August 23 to September 19, the rebuild from September 20 to October 31, and the live app from November 1, with the new backend going live November 1 and versions 1.12 and 1.13 released November 11 and 25.
+
+### System design
+
+The app consists of a few main pieces that fit together coherently to run everything: the background location service on the phone, Cloud Functions for the API, and Firestore and Cloud Storage for the data.
+
+> **Figure 2.** The frontend (the phone) reaches the Firebase backend through Cloud Functions. It can read its own account and profile straight from Firestore, but anything about another person goes through a function that checks access first. Phones can't open Storage at all.
+>
+> Diagram description: Architecture: the frontend, the phone, calls Cloud Functions on the Firebase backend for everything about other people; the functions read and write Firestore and Cloud Storage and send push notifications. The phone reads only its own account and profile directly.
+
+- **Frontend: background location.** The phone continues sharing its location with the server all day via background location tracking. On Android, a foreground service keeps the app running and uploading location in the background. On iOS, the app keeps running in the background as long as it's receiving location updates.
+- **Backend: the API (Cloud Functions).** Callable Cloud Functions allow users to get the data they need without giving the app direct read access to anyone else's data in the database. Each function checks what the user is allowed to see (a verified email, blocks and bans), and the server handles all the logic, including the proximity logic: working out who is nearby and sending arrival alerts.
+- **Backend: the database (Firestore and Cloud Storage).** Firestore's security rules only let users read their own account and profile records, no one else's directly, and photo storage is closed off completely.
+
+When a phone shares its location, a Cloud Function refuses readings with GPS accuracy worse than 50 m, and once a reading passes that check, it computes a geohash for it and stores the two together, keeping only the latest reading per user. A geohash encodes a location's coordinates as a short string, where places close together share the same starting characters, which effectively divides the map into a grid of cells. A Firestore trigger (also a Cloud Function) runs on these location updates, checking whether anyone new is now within range and, if so, sending them an arrival alert via FCM and APNs.
+
+When the user opens the People Nearby page, the app asks the server, "Who is nearby?" The server runs a geospatial query over only the handful of geohash cells within about 58 meters of them (100 feet plus some room for GPS error), instead of going down a list of every user in the application. Then it measures the exact distance to each person it finds, keeps only those within 100 feet, filters out anyone blocked, and sends back their profiles with rough, smoothed distances, never coordinates. That way, the app knows just enough for its core functionality, and no more.
+
+> **Figure 3.** The server files each location under its geohash, a cell on a grid like this one. To answer “who's nearby?” it reads only the cells a 58 m circle around you can reach (100 ft plus room for GPS error), then measures the exact distance to each person it finds. Everyone else is never read at all. Drawn to scale for about 40° N; cells get taller farther north.
+>
+> Diagram description: Geohash search: the server searches only the six grid cells a 58 meter circle around you can reach, then measures exact distances and shows only people within 100 feet.
+
+Two things likely come to mind for someone reading this:
+
+1. How do you make this secure and protect users' privacy?
+2. How could this scale?
+
+### Making it safe
+
+As I said above, users never see each other's exact locations, nor can they. Location data stays protected on the server, and it is ephemeral: the server only keeps each user's latest location, not a history of where they've been. It stops counting within minutes unless their phone sends a fresh one, and Firestore deletes it automatically with a TTL (time-to-live) policy.
+
+> **Figure 4.** Less information survives each hop. Inside a private place the phone sends only “hidden”. The server keeps one location per person, overwritten by each upload, and it stops counting within minutes. Other people get a name, a photo and a distance rounded to 5 m.
+>
+> Diagram description: What each side knows: the phone has the exact location and keeps private places and motion activity to itself; the server keeps only the latest location, which expires in minutes; other people get a name, a photo and a rough distance, never coordinates.
+
+Another step towards protecting users' privacy is private places: users can hide themselves from People Nearby at up to 5 locations, such as their home or place of work, with a radius anywhere from 200 to 3,000 feet. Before location data is ever sent to the server, the app checks if the user is at one of their private places, and if so, it sends a "hidden" status instead, with no coordinates. That way the server never even knows where those private places are.
+
+There are also concerns about misuse of the app, for example someone using it to stalk other people. To combat this, users can block anyone, and they can report others for their posts, messages, profiles, behavior on the app, etc. Those reports show up in the moderation panel I built into the app, where moderators can act on them, anywhere from removing a post to banning an account. My client is able to do this directly from his own phone because I made him a moderator. Profile photos also have to be taken live with the front camera, and the app checks on the phone that the photo shows exactly one face (using Apple's Vision framework on iOS and Google's ML Kit on Android) before accepting it.
+
+### Making it efficient
+
+Making the app scale was a problem I definitely underestimated at the start. The nature of this application makes it inherently write-heavy, and I quickly realized that while building it.
+
+What was difficult to get right was making the app run as efficiently as possible while not compromising on accuracy. In the first month or so of building the app, I focused on just making it work. I was under a pretty heavy time crunch and trying to get something out there quickly, so I didn't worry about making it run as efficiently as possible at the start. Phones uploaded their location every time they moved 5 meters, and otherwise every 15 to 30 seconds, no matter what: moving, sitting still, driving, whatever. By my estimates, that's nearly 6,000 uploads a day from a single phone, even one sitting on a desk for hours.
+
+After that, I realized how inefficiently it was running and how badly it would scale. That was also when I realized that Firebase is not cheap for something like this, even at low user counts. So that quickly became my next priority.
+
+In the 1.13 update, I made each phone upload according to what its user is doing. My Swift and Kotlin code taps into the phone's motion sensors (Core Motion on iOS and Activity Recognition on Android) to detect whether the user is moving or sitting still. Once a phone has been sitting still for a few minutes, it sends one last location and then just checks in with the server every 5 minutes, without any coordinates. Phones that are moving upload every 20 meters, or as often as every 2 seconds when someone else is nearby. By my estimates, this takes a typical phone down to around 750 uploads and check-ins a day, which should not only cut costs but also improve battery life, which was another concern I had from the start.
+
+> **Figure 5.** 1.12 ran one mode all day. 1.13 switches between three. A phone counts as still after 2 minutes stationary by its motion sensors (Core Motion on iOS, Activity Recognition on Android), or after 3 minutes within 20 m if the user didn't allow motion. Walking, running, cycling or driving wakes it again. Most phones spend most of the day still, so that box is where the savings come from.
+>
+> Diagram description: Upload modes. Version 1.12 had one mode all day with GPS always on. Version 1.13 has three: still, which sends a check-in every 5 minutes without coordinates; moving, which uploads every 20 meters at most every 15 seconds; and moving near someone, which uploads as often as every 2 seconds.
+
+> **Figure 6.** **Estimated uploads per phone per day.** An estimate from my cost model of a typical day, not a measurement. Every upload is server work, so fewer uploads means a smaller bill and, I expect, less battery.
+>
+> Diagram description: Estimated uploads per phone per day: about 5,751 on version 1.12, about 756 on version 1.13 (486 location fixes plus 270 check-ins).
+
+While digging into production's actual usage, I also found a bug that was running up server costs: background launching on iOS wasn't working properly. I fixed that in the same update.
+
+### Testing and fixing bugs
+
+A lot of the work on an app like this is catching bugs and fixing them quickly. One example: users riding together in a car would get spammed with nearby notifications from each other. Each phone takes its location readings on its own schedule, so at highway speed their locations would drift in and out of proximity to one another, and they were alerted again and again. My client raised it, and I fixed it by changing the rule: two people now have to be apart for 30 minutes before they can alert each other again. To test the fix, I replayed hours of simulated, noisy GPS data through the server's real rules: two phones driving together for two hours went from 12 nearby notifications to 1.
+
+> **Figure 7.** **Simulated, not measured.** A two-hour highway drive at 67 mph: two phones in one car, each uploading every 5 seconds on its own clock, with two 3-minute tunnels. I replayed it through the server's real alert code before and after the fix. The phones never parted, but the server counted them apart 125 times. The old rule (alert again once 10 minutes had passed) fired 12 times; the new one (alert again only after 30 minutes apart) fired once. All five simulated drives gave the same 12 → 1.
+>
+> Diagram description: Simulated two-hour drive with two phones in one car. The server counted the pair apart 125 times. The old rule sent 12 arrival alerts; the new rule sent 1.
+
+### What I learned
+
+This all leads me to today. I am working with my client to determine what the next steps forward are going to be. I have learned so much from working on this project by being forced to come face to face with many of the things you hear about in the classroom but never fully get until you experience them yourself: security, privacy, scalability, cost, testing, and shipping to real users. Some of the larger takeaways:
+
+1. As an engineer, you will probably almost always underestimate how long something will take. Time is your biggest constraint. You *can* figure out anything, but *it will take time to do so.*
+2. Use the latest and greatest. Adopt new technology fast. Some of the biggest bursts in productivity I had while working on this project came after I started using a new tool I had been too ignorant to try before. We are people; we get into rhythms. That's expected, and good to some extent. Rhythms and habits are what keep you moving, and constantly switching from one tool to the next while never mastering any of them will obviously slow you down. But what can also slow you down is much more subtle and much more normalized: *ignorance*. Try new things and adapt fast.
+
+Thank you to my client for taking a shot on me and giving me the opportunity to work on such a project, and thank you to anyone who made it this far!

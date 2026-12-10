@@ -104,10 +104,27 @@ The hidden `access_key` is Web3Forms' public key, safe to ship in HTML. The hidd
   addresses are not affected by the zone setting.
 - `_redirects` keeps the previous site's addresses working.
 - `robots.txt` allows everything and points to `sitemap.xml`, which lists the home
-  page and each blog page on `https://www.christophermeyer.dev`.
+  page and each blog page on `https://www.christophermeyer.dev`. Its
+  `Content-Signal: search=yes, ai-input=yes, ai-train=yes` line
+  ([contentsignals.org](https://contentsignals.org/)) allows search indexing, use
+  as input to AI answers, and AI training.
 - Each shareable page (home, blog index, each post) has a canonical link to its
   `www` address and Open Graph and X card tags. Each points at a 1200×630 PNG in
   `images/og/`. The 404 has none. There is no Content-Security-Policy yet.
+
+## Agent-readable content and structured data
+
+- `llms.txt` follows the [llms.txt format](https://llmstxt.org/): a title, a
+  quoted summary, the key facts, then lists of links. `llms-full.txt` holds the
+  portfolio text, the full recommendation and the Procks write-up, with each
+  figure replaced by its caption and `aria-label`. Both are static files copied
+  from the HTML by hand, so they can drift: update them with the pages.
+- The home page, blog index and each post link to `llms.txt` with
+  `<link rel="alternate" type="text/markdown">`. The 404 does not.
+- JSON-LD in `<head>`: the home page has a `Person` and a `WebSite`; the Procks
+  post is a `TechArticle` and Hello world a `BlogPosting`. Each post's author
+  uses the same `@id` as the home page's `Person`
+  (`https://www.christophermeyer.dev/#person`). The blog index has none.
 
 ## Verification status
 
@@ -130,6 +147,10 @@ Not verified:
 
 ## Decisions and why
 
+- **Hand-kept `llms.txt` files:** generating them would need a build step. The
+  cost is remembering to update them when copy changes.
+- **Search, AI input and AI training all allowed in `robots.txt`:** the owner's
+  choice.
 - **No build step or framework:** the site is a few pages; hand-written files are
   easy to read, change and host, and there is nothing to break at deploy time.
 - **One stylesheet and one script:** every page shares the same look and
